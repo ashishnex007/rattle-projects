@@ -3,9 +3,12 @@
 //! - `find` / `open`: apps and Windows settings (`is-providers`), plus files.
 //! - `search` / `status`: files only, from goz's daemon (`gozd`,
 //!   docs/decisions/0001) through `is-goz`.
+//! - `content ...`: words inside documents (`is-content`).
 //!
 //! Exit codes: 0 ok, 1 failure (nothing to open, goz unreachable or
 //! refused), 2 usage error.
+
+mod content;
 
 use std::process::ExitCode;
 
@@ -16,6 +19,10 @@ usage: is find [-n N] QUERY...             apps, settings and files
        is open QUERY...                    open the best app or settings page
        is search [-n N | --all] QUERY...   files only (goz syntax)
        is status                           goz's volumes and their state
+       is content add FOLDER               index the text of files in FOLDER
+       is content refresh                  pick up changed, new and deleted files
+       is content search [-n N] WORDS...   files containing all the words
+       is content status                   indexed folders and file count
        is --version | --help
 
 find and open match names the way a launcher does: 'vsc' finds Visual
@@ -29,6 +36,10 @@ enum Command {
     Open { query: String },
     Search { query: String, limit: Option<u32> },
     Status,
+    ContentAdd { folder: String },
+    ContentRefresh,
+    ContentSearch { query: String, limit: usize },
+    ContentStatus,
 }
 
 /// Splits `-n N` / `--all` from the query words.
@@ -73,6 +84,19 @@ fn parse(args: &[String]) -> Result<Command, String> {
             let (query, _) = options(rest, None)?;
             Ok(Command::Open { query })
         }
+        ["content", "add", folder] => Ok(Command::ContentAdd {
+            folder: folder.to_string(),
+        }),
+        ["content", "refresh"] => Ok(Command::ContentRefresh),
+        ["content", "status"] => Ok(Command::ContentStatus),
+        ["content", "search", rest @ ..] => {
+            let (query, limit) = options(rest, Some(20))?;
+            Ok(Command::ContentSearch {
+                query,
+                limit: limit.unwrap_or(u32::MAX) as usize,
+            })
+        }
+        ["content", ..] => Err("content needs add FOLDER, refresh, search WORDS or status".into()),
         [] => Err("no command".into()),
         [other, ..] => Err(format!("unknown command {other}")),
     }
@@ -104,6 +128,10 @@ fn main() -> ExitCode {
         Command::Open { query } => report(open(&query)),
         Command::Search { query, limit } => report(goz::search(&query, limit)),
         Command::Status => report(goz::status()),
+        Command::ContentAdd { folder } => report(content::add(&folder)),
+        Command::ContentRefresh => report(content::refresh()),
+        Command::ContentSearch { query, limit } => report(content::search(&query, limit)),
+        Command::ContentStatus => report(content::status()),
     }
 }
 

@@ -12,6 +12,7 @@ name = "is"
 path = "src/main.rs"
 
 [dependencies]
+is-content.workspace = true
 is-proto.workspace = true
 is-providers.workspace = true
 
