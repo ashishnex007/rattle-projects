@@ -11,3 +11,5 @@
 //! - No `unsafe` (forbidden by the workspace lints).
 //! - All interpretation of untrusted buffers (kernel output, snapshot files,
 //!   query text) happens here, where it can be fuzzed and later proved.
+
+pub mod matcher;

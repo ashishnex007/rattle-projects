@@ -34,8 +34,10 @@ deny = [
     # Only is-winfs (and goz's own Win32 layer) talk to Win32 directly
     # (docs/ASSESSMENT.md §5).
     { name = "windows-sys", wrappers = ["is-winfs", "goz-winfs"] },
-    # is-core stays portable: only the benchmark tools use is-winfs for now.
-    { name = "is-winfs", wrappers = ["is-bench"] },
+    { name = "windows", wrappers = ["is-winfs"] },
+    # is-core stays portable: only the providers (apps) and the benchmark
+    # tools (sparse files) use is-winfs.
+    { name = "is-winfs", wrappers = ["is-providers", "is-bench"] },
 ]
 
 [sources]

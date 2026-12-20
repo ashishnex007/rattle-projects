@@ -9,6 +9,8 @@ repository.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = ["Win32_System_IO", "Win32_System_Ioctl"] }
+# COM, for the shell's Applications folder (apps.rs).
+windows = { workspace = true, features = ["Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
 
 # The one crate allowed `unsafe`, so it cannot inherit the workspace lints.
 # Keep the clippy list in step with the workspace manifest.

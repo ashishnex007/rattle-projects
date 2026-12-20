@@ -1,0 +1,162 @@
+# Windows Settings pages that open with an ms-settings: link.
+# Source: https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings
+# (page updated 2026-11-02). Rows the page marks as removed, deprecated,
+# mobile-only or mixed-reality-only, and links that need a device id, are left
+# out. Keywords (comma-separated) are ours: words people type for the page.
+# name	link	category	keywords
+About	ms-settings:about	System	pc name,specs,device specifications,windows version,rename pc
+Access work or school	ms-settings:workplace	Accounts	work account,school account,azure ad,domain
+Activation	ms-settings:activation	Update and security	product key,license,activate windows
+Activity history	ms-settings:privacy-activityhistory	Privacy	timeline
+Airplane mode	ms-settings:network-airplanemode	Network and internet	flight mode
+App diagnostics	ms-settings:privacy-appdiagnostics	Privacy
+Apps for websites	ms-settings:appsforwebsites	Apps
+AutoPlay	ms-settings:autoplay	Devices	autorun
+Background	ms-settings:personalization-background	Personalization	wallpaper,desktop background,slideshow
+Battery saver	ms-settings:batterysaver	System	battery,power saving
+Battery saver settings	ms-settings:batterysaver-settings	System	battery
+Battery use	ms-settings:batterysaver-usagedetails	System	battery usage,battery drain
+Bluetooth	ms-settings:bluetooth	Devices	pair,headphones,bt
+Calendar access	ms-settings:privacy-calendar	Privacy
+Call history access	ms-settings:privacy-callhistory	Privacy
+Camera access	ms-settings:privacy-webcam	Privacy	webcam permission
+Camera settings	ms-settings:camera	Devices	webcam
+Check for updates	ms-settings:windowsupdate-action	Update and security	update now,windows update scan
+Clipboard	ms-settings:clipboard	System	clipboard history,copy paste
+Closed captions	ms-settings:easeofaccess-closedcaptioning	Ease of access	subtitles
+Color filters	ms-settings:easeofaccess-colorfilter	Ease of access	colour blind,grayscale
+Colors	ms-settings:personalization-colors	Personalization	dark mode,light mode,accent color,theme colour
+Connected devices	ms-settings:connecteddevices	Devices	devices
+Contacts access	ms-settings:privacy-contacts	Privacy
+Date & time	ms-settings:dateandtime	Time and language	clock,time zone,timezone,sync time
+Default apps	ms-settings:defaultapps	Apps	default browser,open with,file associations
+Default save locations	ms-settings:savelocations	System
+Delivery Optimization	ms-settings:delivery-optimization	Update and security	update bandwidth
+Device encryption	ms-settings:deviceencryption	System	bitlocker,encrypt
+Device usage	ms-settings:deviceusage	Phone
+Dial-up	ms-settings:network-dialup	Network and internet	modem
+Disks & volumes	ms-settings:disksandvolumes	System	partitions,drives,format drive
+Display	ms-settings:display	System	screen,resolution,scale,brightness,monitor,refresh rate
+Documents access	ms-settings:privacy-documents	Privacy
+Downloads folder access	ms-settings:privacy-downloadsfolder	Privacy
+Dynamic Lighting	ms-settings:personalization-lighting	Personalization	rgb
+Email access	ms-settings:privacy-email	Privacy
+Email & accounts	ms-settings:emailandaccounts	Accounts	mail accounts
+Energy recommendations	ms-settings:energyrecommendations	System	power efficiency
+Ethernet	ms-settings:network-ethernet	Network and internet	wired,lan,cable
+Eye control	ms-settings:easeofaccess-eyecontrol	Ease of access
+Family	ms-settings:family-group	Family Group	parental controls,kids
+Feedback & diagnostics	ms-settings:privacy-feedback	Privacy	telemetry,diagnostic data
+File system access	ms-settings:privacy-broadfilesystemaccess	Privacy
+Find my device	ms-settings:findmydevice	Update and security	lost laptop
+Focus	ms-settings:quiethours	System	focus assist,do not disturb,quiet hours
+Fonts	ms-settings:fonts	Personalization	typeface,install font
+For developers	ms-settings:developers	Update and security	developer mode,sudo,dev
+Game bar	ms-settings:gaming-gamebar	Gaming	xbox game bar
+Game DVR	ms-settings:gaming-gamedvr	Gaming	captures,recording
+Game Mode	ms-settings:gaming-gamemode	Gaming
+General privacy	ms-settings:privacy-general	Privacy
+Graphics	ms-settings:display-advancedgraphics	System	gpu,graphics preference,hdr
+Graphics default settings	ms-settings:display-advancedgraphics-default	System	gpu scheduling
+Hearing devices	ms-settings:easeofaccess-hearingaids	Ease of access	hearing aids
+High contrast	ms-settings:easeofaccess-highcontrast	Ease of access	contrast themes
+Inking & typing personalization	ms-settings:privacy-speechtyping	Privacy
+Installed apps	ms-settings:appsfeatures	Apps	apps & features,uninstall,remove program,add or remove programs
+Japanese IME	ms-settings:regionlanguage-jpnime	Time and language
+Keyboard	ms-settings:keyboard	Time and language	input language,keyboard layout
+Advanced keyboard settings	ms-settings:keyboard-advanced	Time and language	input method,language bar
+Keyboard accessibility	ms-settings:easeofaccess-keyboard	Ease of access	sticky keys,filter keys,on-screen keyboard
+Language & region	ms-settings:regionlanguage	Time and language	display language,language pack
+Location	ms-settings:privacy-location	Privacy	gps,location services
+Lock screen	ms-settings:lockscreen	Personalization
+Magnifier	ms-settings:easeofaccess-magnifier	Ease of access	zoom
+Manage known networks	ms-settings:network-wifisettings	Network and internet	forget wifi,saved networks
+Messaging access	ms-settings:privacy-messaging	Privacy
+Microphone access	ms-settings:privacy-microphone	Privacy	mic permission
+Mobile hotspot	ms-settings:network-mobilehotspot	Network and internet	tethering,share internet
+Motion access	ms-settings:privacy-motion	Privacy
+Mouse	ms-settings:easeofaccess-mouse	Ease of access	mouse keys
+Mouse & touchpad	ms-settings:mousetouchpad	Devices	mouse speed,scroll,cursor speed
+Mouse pointer & touch	ms-settings:easeofaccess-mousepointer	Ease of access	cursor size,pointer size
+Multitasking	ms-settings:multitasking	System	snap windows,alt tab,virtual desktops
+Music library access	ms-settings:privacy-musiclibrary	Privacy
+Narrator	ms-settings:easeofaccess-narrator	Ease of access	screen reader
+Network & internet	ms-settings:network-status	Network and internet	network status,connection
+Advanced network settings	ms-settings:network-advancedsettings	Network and internet	adapters,network reset,dns
+Night light	ms-settings:nightlight	System	blue light,warm screen
+Notifications	ms-settings:notifications	System	toasts,alerts
+Notifications access	ms-settings:privacy-notifications	Privacy
+Offline maps	ms-settings:maps	Apps
+Optional features	ms-settings:optionalfeatures	Apps	add feature,windows features
+Other devices access	ms-settings:privacy-customdevices	Privacy
+Other users	ms-settings:otherusers	Accounts	family & other people,add user,user accounts
+Pen & Windows Ink	ms-settings:pen	Devices	stylus
+Personalization	ms-settings:personalization	Personalization	customize
+Phone calls access	ms-settings:privacy-phonecalls	Privacy
+Phone Link	ms-settings:mobile-devices	Phone	your phone,android,iphone
+Pictures access	ms-settings:privacy-pictures	Privacy
+Pinyin IME	ms-settings:regionlanguage-chsime-pinyin	Time and language	chinese input
+Power & sleep	ms-settings:powersleep	System	power,sleep,screen timeout,power mode,power plan
+Presence sensing	ms-settings:presence	System
+Printers & scanners	ms-settings:printers	Devices	printer,scanner,print
+Privacy & security	ms-settings:privacy	Privacy	permissions
+Projecting to this PC	ms-settings:project	System	miracast,wireless display
+Proxy	ms-settings:network-proxy	Network and internet
+Radios access	ms-settings:privacy-radios	Privacy
+Recovery	ms-settings:recovery	Update and security	reset pc,reset this pc,advanced startup,go back
+Region	ms-settings:regionformatting	Time and language	formats,date format,currency
+Remote Desktop	ms-settings:remotedesktop	System	rdp
+Search permissions	ms-settings:search-permissions	Search	safesearch,cloud search
+Searching Windows	ms-settings:search-moredetails	Search	search indexer,indexing options
+Search	ms-settings:search	Search
+Set up a kiosk	ms-settings:assignedaccess	Accounts	assigned access
+Set up a security key	ms-settings:signinoptions-launchsecuritykeyenrollment	Update and security	fido,yubikey
+Set up face recognition	ms-settings:signinoptions-launchfaceenrollment	Accounts	windows hello face
+Set up fingerprint	ms-settings:signinoptions-launchfingerprintenrollment	Accounts	windows hello fingerprint
+Set up a PIN	ms-settings:signinoptions-launchpinenrollment	Accounts	windows hello pin
+Shared experiences	ms-settings:crossdevice	System	nearby sharing
+Sign-in options	ms-settings:signinoptions	Accounts	password,pin,windows hello,login
+Dynamic lock	ms-settings:signinoptions-dynamiclock	Accounts
+Sound	ms-settings:sound	Sound	audio,volume,speakers,output device
+Sound devices	ms-settings:sound-devices	Sound	audio devices
+Default microphone	ms-settings:sound-defaultinputproperties	Sound	input device,mic
+Default audio output	ms-settings:sound-defaultoutputproperties	Sound	speakers,headphones
+Volume mixer	ms-settings:apps-volume	Sound	app volume
+Audio accessibility	ms-settings:easeofaccess-audio	Ease of access	mono audio
+Speech	ms-settings:speech	Time and language	voice,text to speech
+Speech recognition	ms-settings:easeofaccess-speechrecognition	Ease of access	voice access,voice typing
+Speech access	ms-settings:privacy-speech	Privacy	online speech recognition
+Start	ms-settings:personalization-start	Personalization	start menu
+Start folders	ms-settings:personalization-start-places	Personalization	start menu folders
+Startup apps	ms-settings:startupapps	Apps	autostart,run at startup,boot apps
+Storage	ms-settings:storagesense	System	disk space,free space,cleanup
+Storage Sense	ms-settings:storagepolicies	System	auto cleanup,temporary files
+Storage recommendations	ms-settings:storagerecommendations	System	cleanup recommendations
+Sync your settings	ms-settings:sync	Accounts	windows backup
+Tasks access	ms-settings:privacy-tasks	Privacy
+Taskbar	ms-settings:taskbar	Personalization	system tray,taskbar alignment
+Text cursor	ms-settings:easeofaccess-cursor	Ease of access	caret
+Text input	ms-settings:personalization-textinput	Personalization	emoji,input
+Text size	ms-settings:easeofaccess-display	Ease of access	font size,make text bigger
+Themes	ms-settings:themes	Personalization	theme,desktop icons
+Touch	ms-settings:devices-touch	Devices	touchscreen
+Touch keyboard	ms-settings:personalization-touchkeyboard	Personalization	on screen keyboard
+Touchpad	ms-settings:devices-touchpad	Devices	gestures,trackpad
+Troubleshoot	ms-settings:troubleshoot	Update and security	fix problems,troubleshooters
+Typing	ms-settings:typing	Devices	autocorrect,spell check,text suggestions
+USB	ms-settings:usb	Devices
+Video playback	ms-settings:videoplayback	Apps	hdr video
+Videos access	ms-settings:privacy-videos	Privacy
+Visual effects	ms-settings:easeofaccess-visualeffects	Ease of access	animations,transparency,scrollbars
+VPN	ms-settings:network-vpn	Network and internet	virtual private network
+Voice activation	ms-settings:privacy-voiceactivation	Privacy
+Wi-Fi	ms-settings:network-wifi	Network and internet	wifi,wireless,wlan
+Windows Insider Program	ms-settings:windowsinsider	Update and security	insider builds,preview builds
+Windows Security	ms-settings:windowsdefender	Update and security	defender,antivirus,firewall,virus protection
+Windows Update	ms-settings:windowsupdate	Update and security	updates,patches
+Active hours	ms-settings:windowsupdate-activehours	Update and security	restart hours
+Advanced update options	ms-settings:windowsupdate-options	Update and security
+Optional updates	ms-settings:windowsupdate-optionalupdates	Update and security	driver updates
+Update history	ms-settings:windowsupdate-history	Update and security	installed updates,uninstall updates
+Restart options	ms-settings:windowsupdate-restartoptions	Update and security
+Your info	ms-settings:yourinfo	Accounts	account,profile picture,microsoft account
