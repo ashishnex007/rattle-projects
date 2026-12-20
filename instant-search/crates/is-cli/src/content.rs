@@ -87,7 +87,7 @@ pub fn search(query: &str, limit: usize) -> Result<(), String> {
     let started = Instant::now();
     let hits = idx.search(query, limit).map_err(|e| e.to_string())?;
     let took = started.elapsed();
-    let terms = snippet_terms(query);
+    let terms = extract::snippet_terms(query);
     let words: Vec<&str> = terms.iter().map(String::as_str).collect();
     let mut extractor = Extractor::default();
     for hit in &hits {
@@ -107,27 +107,6 @@ pub fn search(query: &str, limit: usize) -> Result<(), String> {
     Ok(())
 }
 
-/// What a snippet should centre on: each "quoted phrase" whole, and the
-/// other words, without operators (AND, OR, NOT) or excluded (-word) terms.
-fn snippet_terms(query: &str) -> Vec<String> {
-    let mut terms = Vec::new();
-    for (i, part) in query.split('"').enumerate() {
-        if i % 2 == 1 {
-            if !part.trim().is_empty() {
-                terms.push(part.trim().to_string());
-            }
-            continue;
-        }
-        terms.extend(
-            part.split_whitespace()
-                .filter(|w| !matches!(*w, "AND" | "OR" | "NOT") && !w.starts_with('-'))
-                .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_string())
-                .filter(|w| !w.is_empty()),
-        );
-    }
-    terms
-}
-
 pub fn status() -> Result<(), String> {
     let idx = existing_index()?;
     let roots = idx.roots().map_err(|e| e.to_string())?;
@@ -136,18 +115,4 @@ pub fn status() -> Result<(), String> {
         println!("  {}", root.display());
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::snippet_terms;
-
-    #[test]
-    fn phrases_stay_whole_and_operators_go() {
-        assert_eq!(
-            snippet_terms(r#"invoice "journal replay" -draft OR total"#),
-            ["invoice", "journal replay", "total"]
-        );
-        assert_eq!(snippet_terms("plain words"), ["plain", "words"]);
-    }
 }

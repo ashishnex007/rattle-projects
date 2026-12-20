@@ -48,7 +48,7 @@ is content refresh                   # pick up changes now (the background index
 | Crate | Builds | Role |
 |---|---|---|
 | `crates/is-goz` | everywhere (connects on Windows) | Client for `gozd` over its named pipe, using goz's own protocol codec. Checks the pipe belongs to the elevated daemon. |
-| `crates/is-app` | everywhere (built for Windows) | `instantsearch`, the search window: egui with the OpenGL backend ([decisions/0002](docs/decisions/0002-egui-for-the-search-window.md)). Apps and settings rank on every keystroke; files come from goz on a background thread. |
+| `crates/is-app` | everywhere (built for Windows) | `instantsearch`, the search window: egui with the OpenGL backend ([decisions/0002](docs/decisions/0002-egui-for-the-search-window.md)). Apps and settings rank on every keystroke; files (from goz) and content matches (from the content index) come from background threads. |
 | `crates/is-cli` | everywhere | `is`, the command-line client |
 | `crates/is-content` | everywhere | Content search: text from plain-text files, Office and OpenDocument files (ZIP + XML, capped) and PDFs, in a Tantivy index of the folders the user adds. Stores words, not text. PDFs are parsed by the `is-extract` worker process, killed and restarted after a 20 s timeout or a crash. `iscontent` is the background indexer: it watches the folders and re-reads only changed files, at idle priority. |
 | `crates/is-providers` | everywhere (apps on Windows) | Installed apps (the shell's Applications folder) and Windows settings pages (`data/settings.tsv`, from Microsoft's ms-settings list), ranked with `is-core`'s matcher |
@@ -60,8 +60,9 @@ is content refresh                   # pick up changes now (the background index
 The tray menu has Show, Start with Windows (written to the registry only
 when ticked) and Quit. A second `instantsearch` brings up the running copy.
 The tray app starts the background content indexer (`iscontent`) and stops it
-on Quit; a new or changed file is searchable about 2 s later. Content results in
-the window come next.
+on Quit; a new or changed file is searchable about 2 s later. From three
+characters on, the window also lists up to five files whose contents match
+("In file"), with a snippet, below apps, settings and file names.
 
 Rules the build enforces:
 

@@ -1,7 +1,9 @@
 //! The window's state without any drawing: the query, the rows shown and
 //! the selection. Apps and settings are ranked at once on every keystroke;
-//! files arrive later from goz and are kept only if they still belong to
-//! the current query.
+//! files (by name, from goz) and content matches (words inside files, from
+//! the content index) arrive later, and are kept only if they still belong
+//! to the current query. A file listed by name is not listed again as a
+//! content match.
 
 use is_providers::{Item, Kind};
 
@@ -9,7 +11,15 @@ use is_providers::{Item, Kind};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Row {
     Item(Item),
-    File { path: String, is_dir: bool },
+    File {
+        path: String,
+        is_dir: bool,
+    },
+    /// A file whose contents match, with a snippet once one is cut.
+    Content {
+        path: String,
+        snippet: Option<String>,
+    },
 }
 
 impl Row {
@@ -20,6 +30,7 @@ impl Row {
             Row::Item(_) => "Setting",
             Row::File { is_dir: true, .. } => "Folder",
             Row::File { .. } => "File",
+            Row::Content { .. } => "In file",
         }
     }
 
@@ -27,18 +38,22 @@ impl Row {
     pub fn title(&self) -> &str {
         match self {
             Row::Item(i) => &i.name,
-            Row::File { path, .. } => path
+            Row::File { path, .. } | Row::Content { path, .. } => path
                 .rsplit(['\\', '/'])
                 .find(|s| !s.is_empty())
                 .unwrap_or(path),
         }
     }
 
-    /// The secondary text: a settings category, or the folder holding a file.
+    /// The secondary text: a settings category, a content match's snippet,
+    /// or the folder holding a file.
     pub fn detail(&self) -> &str {
         match self {
             Row::Item(i) => &i.detail,
-            Row::File { path, .. } => {
+            Row::Content {
+                snippet: Some(s), ..
+            } => s,
+            Row::File { path, .. } | Row::Content { path, .. } => {
                 let trimmed = path.trim_end_matches(['\\', '/']);
                 trimmed.rfind(['\\', '/']).map_or("", |at| &trimmed[..=at])
             }
@@ -49,7 +64,7 @@ impl Row {
     pub fn copy_text(&self) -> &str {
         match self {
             Row::Item(i) => &i.target,
-            Row::File { path, .. } => path,
+            Row::File { path, .. } | Row::Content { path, .. } => path,
         }
     }
 }
@@ -57,12 +72,15 @@ impl Row {
 /// How many apps and settings, and how many files, are shown at most.
 pub const LOCAL_ROWS: usize = 8;
 pub const FILE_ROWS: u32 = 8;
+/// How many content matches are shown at most.
+pub const CONTENT_ROWS: usize = 5;
 
 #[derive(Default)]
 pub struct Model {
     pub query: String,
     local: Vec<Row>,
     files: Vec<Row>,
+    content: Vec<Row>,
     selected: usize,
     /// Why there are no files, when goz could not answer.
     pub files_note: Option<String>,
@@ -74,6 +92,7 @@ impl Model {
     pub fn set_query(&mut self, query: &str, items: &[Item]) {
         self.query = query.to_string();
         self.files.clear();
+        self.content.clear();
         self.files_note = None;
         self.rerank(items);
         self.selected = 0;
@@ -104,6 +123,8 @@ impl Model {
                     .map(|(path, is_dir)| Row::File { path, is_dir })
                     .collect();
                 self.files_note = None;
+                let files = &self.files;
+                self.content.retain(|c| !listed(files, c.copy_text()));
             }
             Err(e) => {
                 self.files.clear();
@@ -113,12 +134,30 @@ impl Model {
         self.clamp();
     }
 
+    /// Content matches for `for_query`: kept only if that is still the
+    /// query, and without files already listed by name.
+    pub fn set_content(&mut self, for_query: &str, hits: Vec<(String, Option<String>)>) {
+        if for_query != self.query {
+            return;
+        }
+        self.content = hits
+            .into_iter()
+            .filter(|(path, _)| !listed(&self.files, path))
+            .take(CONTENT_ROWS)
+            .map(|(path, snippet)| Row::Content { path, snippet })
+            .collect();
+        self.clamp();
+    }
+
     pub fn rows(&self) -> impl Iterator<Item = &Row> {
-        self.local.iter().chain(self.files.iter())
+        self.local
+            .iter()
+            .chain(self.files.iter())
+            .chain(self.content.iter())
     }
 
     pub fn len(&self) -> usize {
-        self.local.len() + self.files.len()
+        self.local.len() + self.files.len() + self.content.len()
     }
 
     pub fn selected_index(&self) -> usize {
@@ -143,6 +182,13 @@ impl Model {
     fn clamp(&mut self) {
         self.selected = self.selected.min(self.len().saturating_sub(1));
     }
+}
+
+/// Whether `path` is among `files` (Windows paths: case-insensitive).
+fn listed(files: &[Row], path: &str) -> bool {
+    files
+        .iter()
+        .any(|f| f.copy_text().eq_ignore_ascii_case(path))
 }
 
 #[cfg(test)]
@@ -225,6 +271,60 @@ mod tests {
             m.selected_index() < m.len(),
             "selection follows rows that went away"
         );
+    }
+
+    #[test]
+    fn content_matches_come_last_without_files_listed_by_name() {
+        let mut m = Model::default();
+        m.set_query("sound", &items());
+        m.set_content(
+            "sound",
+            vec![
+                (
+                    r"C:\docs\notes.txt".into(),
+                    Some("…the sound check…".into()),
+                ),
+                (r"C:\music\Sound.txt".into(), None),
+            ],
+        );
+        // The second content match is also found by name: listed once, as a file.
+        m.set_files("sound", Ok(vec![(r"C:\Music\sound.TXT".into(), false)]));
+        let shown: Vec<(&str, &str)> = m.rows().map(|r| (r.badge(), r.title())).collect();
+        assert_eq!(
+            shown,
+            [
+                ("Setting", "Sound"),
+                ("File", "sound.TXT"),
+                ("In file", "notes.txt")
+            ]
+        );
+        assert_eq!(
+            m.rows().last().unwrap().detail(),
+            "…the sound check…",
+            "the snippet is the detail"
+        );
+
+        // Same rule the other way round: files first, then content.
+        m.set_query("sound", &items());
+        m.set_files("sound", Ok(vec![(r"C:\a\x.txt".into(), false)]));
+        m.set_content(
+            "sound",
+            vec![(r"c:\A\X.txt".into(), None), (r"C:\b\y.md".into(), None)],
+        );
+        assert_eq!(m.rows().filter(|r| r.badge() == "In file").count(), 1);
+        // A content match without its snippet yet shows its folder.
+        assert_eq!(m.rows().last().unwrap().detail(), r"C:\b\");
+    }
+
+    #[test]
+    fn content_for_an_old_query_is_ignored_and_capped() {
+        let mut m = Model::default();
+        m.set_query("abc", &items());
+        m.set_content("ab", vec![(r"C:\old.txt".into(), None)]);
+        assert_eq!(m.len(), 0);
+        let many = (0..20).map(|i| (format!(r"C:\f{i}.txt"), None)).collect();
+        m.set_content("abc", many);
+        assert_eq!(m.len(), CONTENT_ROWS);
     }
 
     #[test]

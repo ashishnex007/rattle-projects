@@ -240,9 +240,40 @@ pub fn snippet(text: &str, terms: &[&str], width: usize) -> Option<String> {
     ))
 }
 
+/// What a snippet should centre on for a search query: each "quoted phrase"
+/// whole, and the other words, without operators (AND, OR, NOT) or excluded
+/// (-word) terms.
+pub fn snippet_terms(query: &str) -> Vec<String> {
+    let mut terms = Vec::new();
+    for (i, part) in query.split('"').enumerate() {
+        if i % 2 == 1 {
+            if !part.trim().is_empty() {
+                terms.push(part.trim().to_string());
+            }
+            continue;
+        }
+        terms.extend(
+            part.split_whitespace()
+                .filter(|w| !matches!(*w, "AND" | "OR" | "NOT") && !w.starts_with('-'))
+                .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_string())
+                .filter(|w| !w.is_empty()),
+        );
+    }
+    terms
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn snippet_terms_keep_phrases_whole_and_drop_operators() {
+        assert_eq!(
+            snippet_terms(r#"invoice "journal replay" -draft OR total"#),
+            ["invoice", "journal replay", "total"]
+        );
+        assert_eq!(snippet_terms("plain words"), ["plain", "words"]);
+    }
 
     fn temp(name: &str, bytes: &[u8]) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("is-content-extract-{}", std::process::id()));
