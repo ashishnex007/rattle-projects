@@ -1,0 +1,13 @@
+[package]
+name = "is-proto"
+description = "InstantSearch wire protocol between the service and its clients"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

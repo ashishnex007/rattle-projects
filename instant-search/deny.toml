@@ -1,0 +1,42 @@
+# cargo-deny: run `cargo deny check` from this folder (CI does the same).
+
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+# Permissive licences only, so the product's own licence stays open.
+# FindCraft (GPL-3.0) is reference reading only; see docs/ASSESSMENT.md.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+# The list above is policy, not an inventory: don't warn when no dependency
+# uses one of them yet.
+unused-allowed-license = "allow"
+# Our own crates are publish = false and carry no licence field yet.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    # Only is-winfs talks to Win32 directly (docs/ASSESSMENT.md §5).
+    { name = "windows-sys", wrappers = ["is-winfs"] },
+    # Only the service may use is-winfs; is-core in particular stays portable.
+    { name = "is-winfs", wrappers = ["is-service"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

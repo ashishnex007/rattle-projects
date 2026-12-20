@@ -1,0 +1,18 @@
+[package]
+name = "is-cli"
+description = "is: the InstantSearch command-line client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "is"
+path = "src/main.rs"
+
+[dependencies]
+is-proto.workspace = true
+
+[lints]
+workspace = true
