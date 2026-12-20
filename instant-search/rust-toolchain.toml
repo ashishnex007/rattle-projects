@@ -1,0 +1,5 @@
+# Pinned so clippy's lint set only changes when we bump this on purpose.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

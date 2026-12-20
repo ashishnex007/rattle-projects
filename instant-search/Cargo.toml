@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+repository = "https://github.com/ashishnex007/rattle-projects"
+
+# Add is-core and is-winfs here when a crate first depends on them (Phase 2);
+# cargo warns on unused workspace dependencies.
+[workspace.dependencies]
+is-proto = { path = "crates/is-proto" }
+
+# Every crate inherits these, except is-winfs, the one crate allowed `unsafe`
+# (see docs/ASSESSMENT.md §5). It repeats the clippy list in its own manifest.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+# Line tables keep profiler stacks readable at no runtime cost.
+debug = "line-tables-only"
