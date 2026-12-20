@@ -1,0 +1,17 @@
+# Rust build output
+target/
+**/*.rs.bk
+
+# Bazel output (Rattle projects)
+bazel-*
+
+# Editors and OS files
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+
+# Local secrets and machine-specific settings
+.env
+.env.*
+.claude/settings.local.json
