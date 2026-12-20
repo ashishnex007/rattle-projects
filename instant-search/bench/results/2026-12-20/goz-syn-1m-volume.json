@@ -1,0 +1,759 @@
+{
+  "tool": "goz",
+  "dataset": "syn-1m",
+  "volume": "T:",
+  "expected_entries": 1100000,
+  "scope": "volume",
+  "runs": 10,
+  "warmup": 2,
+  "started": "2026-12-20T09:49:35",
+  "baseline_volumes": [
+    {
+      "mount": "D:\\",
+      "entries": 11079,
+      "phase": "live"
+    },
+    {
+      "mount": "C:\\",
+      "entries": 2785979,
+      "phase": "live"
+    }
+  ],
+  "baseline_mem": {
+    "private_mb": 267.6,
+    "ws_mb": 262.2
+  },
+  "discovery_s": 0.31,
+  "cold_index_s": 9.56,
+  "client_version": "goz 0.7.2",
+  "peak_mem_during_index": {
+    "private_mb": 351.6,
+    "ws_mb": 339.6
+  },
+  "idle_mem": {
+    "private_mb": 346.6,
+    "ws_mb": 338.1
+  },
+  "idle_mem_minus_baseline": {
+    "private_mb": 79.0,
+    "ws_mb": 75.9
+  },
+  "status_text": "gozd status: 3 volume(s)\n  D:\\             11079 entries  phase=live\n           journal max 119 MiB\n           4 name(s) waiting to join the sort order\n           drift: 0 stale slot(s), 0 unknown delete(s), 989 placeholder(s)\n           mem MB used/alloc: total 1.6/1.6  entries 0.6/0.6  names 0.2/0.2  folded 0.3/0.3  frn[dense] 0.1/0.1  ntables 0.4/0.4  dirs 0.0/0.0\n  C:\\           2785979 entries  phase=live\n           journal max 119 MiB\n           58 name(s) waiting to join the sort order\n           drift: 0 stale slot(s), 2 unknown delete(s), 81919 placeholder(s)\n           mem MB used/alloc: total 248.1/258.6  entries 158.8/159.4  names 6.9/7.0  folded 34.6/35.2  frn[dense] 11.2/11.2  ntables 34.2/40.5  dirs 2.4/5.2\n  T:\\           1100034 entries  phase=live\n           journal max 64 MiB\n           drift: 0 stale slot(s), 0 unknown delete(s), 15 placeholder(s)\n           mem MB used/alloc: total 77.5/78.3  entries 62.7/62.7  names 0.7/0.7  folded 2.6/2.7  frn[dense] 4.4/4.4  ntables 6.6/7.1  dirs 0.5/0.7\n  daemon: 363.5 MB private, 354.5 MB working set",
+  "spawn": {
+    "median_ms": 32.8,
+    "p95_ms": 35.7,
+    "min_ms": 31.6,
+    "samples": [
+      33.9,
+      32.1,
+      35.6,
+      32.7,
+      33.8,
+      32.8,
+      31.7,
+      33.9,
+      35.7,
+      31.6
+    ]
+  },
+  "queries": [
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "count",
+      "count": 5911,
+      "median_ms": 40.2,
+      "p95_ms": 44.2,
+      "min_ms": 37.5,
+      "samples": [
+        37.5,
+        38.8,
+        38.1,
+        37.7,
+        40.2,
+        44.2,
+        41.5,
+        43.0,
+        43.8,
+        42.7
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "page100",
+      "count": 5911,
+      "median_ms": 39.0,
+      "p95_ms": 44.0,
+      "min_ms": 37.3,
+      "samples": [
+        39.8,
+        38.7,
+        40.4,
+        37.3,
+        39.0,
+        38.0,
+        38.5,
+        42.4,
+        43.4,
+        44.0
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "full",
+      "count": 5911,
+      "median_ms": 48.2,
+      "p95_ms": 53.0,
+      "min_ms": 45.6,
+      "samples": [
+        48.7,
+        49.3,
+        53.0,
+        47.9,
+        48.2,
+        48.7,
+        49.2,
+        48.2,
+        47.3,
+        45.6
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "count",
+      "count": 10,
+      "median_ms": 40.2,
+      "p95_ms": 46.0,
+      "min_ms": 37.6,
+      "samples": [
+        42.5,
+        40.2,
+        46.0,
+        38.5,
+        42.2,
+        39.5,
+        41.8,
+        41.9,
+        37.9,
+        37.6
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "page100",
+      "count": 10,
+      "median_ms": 41.8,
+      "p95_ms": 44.7,
+      "min_ms": 38.0,
+      "samples": [
+        39.2,
+        38.9,
+        38.2,
+        42.4,
+        43.8,
+        44.7,
+        42.5,
+        42.6,
+        41.8,
+        38.0
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "full",
+      "count": 10,
+      "median_ms": 39.4,
+      "p95_ms": 41.3,
+      "min_ms": 37.2,
+      "samples": [
+        40.0,
+        39.0,
+        39.4,
+        38.0,
+        37.2,
+        40.2,
+        39.0,
+        40.1,
+        41.1,
+        41.3
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "count",
+      "count": 612501,
+      "median_ms": 40.0,
+      "p95_ms": 42.3,
+      "min_ms": 38.1,
+      "samples": [
+        38.2,
+        39.4,
+        38.1,
+        40.0,
+        42.3,
+        42.0,
+        40.7,
+        40.7,
+        41.0,
+        38.7
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "page100",
+      "count": 612501,
+      "median_ms": 42.8,
+      "p95_ms": 55.0,
+      "min_ms": 39.7,
+      "samples": [
+        46.0,
+        55.0,
+        46.9,
+        42.8,
+        44.7,
+        48.1,
+        41.7,
+        41.7,
+        40.3,
+        39.7
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "full",
+      "count": 612501,
+      "median_ms": 423.7,
+      "p95_ms": 500.5,
+      "min_ms": 379.4,
+      "samples": [
+        461.3,
+        413.9,
+        417.7,
+        379.4,
+        423.7,
+        448.4,
+        500.5,
+        431.2,
+        437.0,
+        403.4
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "count",
+      "count": 10237,
+      "median_ms": 39.0,
+      "p95_ms": 42.9,
+      "min_ms": 36.6,
+      "samples": [
+        36.6,
+        37.8,
+        36.8,
+        39.1,
+        38.2,
+        42.9,
+        39.0,
+        40.4,
+        40.4,
+        40.9
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "page100",
+      "count": 10237,
+      "median_ms": 39.4,
+      "p95_ms": 68.3,
+      "min_ms": 38.1,
+      "samples": [
+        39.4,
+        38.5,
+        68.3,
+        38.4,
+        41.5,
+        39.6,
+        38.4,
+        41.9,
+        38.1,
+        41.4
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "full",
+      "count": 10237,
+      "median_ms": 47.7,
+      "p95_ms": 52.9,
+      "min_ms": 44.3,
+      "samples": [
+        48.5,
+        52.9,
+        48.8,
+        44.4,
+        46.4,
+        44.4,
+        44.3,
+        47.7,
+        48.0,
+        48.6
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "count",
+      "count": 66588,
+      "median_ms": 40.5,
+      "p95_ms": 46.1,
+      "min_ms": 37.2,
+      "samples": [
+        41.8,
+        40.5,
+        41.0,
+        42.3,
+        41.9,
+        37.5,
+        37.2,
+        37.6,
+        39.8,
+        46.1
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "page100",
+      "count": 66588,
+      "median_ms": 41.5,
+      "p95_ms": 49.2,
+      "min_ms": 38.3,
+      "samples": [
+        45.5,
+        48.9,
+        41.5,
+        46.6,
+        49.2,
+        40.0,
+        38.3,
+        39.1,
+        40.8,
+        43.6
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "full",
+      "count": 66588,
+      "median_ms": 104.0,
+      "p95_ms": 121.7,
+      "min_ms": 93.5,
+      "samples": [
+        99.9,
+        93.5,
+        101.2,
+        100.1,
+        105.3,
+        110.2,
+        107.8,
+        121.7,
+        106.6,
+        104.0
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "count",
+      "count": 8945,
+      "median_ms": 51.6,
+      "p95_ms": 56.1,
+      "min_ms": 48.6,
+      "samples": [
+        52.8,
+        52.9,
+        49.3,
+        48.6,
+        55.6,
+        56.1,
+        51.0,
+        50.9,
+        53.2,
+        51.6
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "page100",
+      "count": 8945,
+      "median_ms": 49.9,
+      "p95_ms": 53.2,
+      "min_ms": 47.9,
+      "samples": [
+        49.6,
+        53.2,
+        51.1,
+        52.4,
+        49.9,
+        49.3,
+        50.6,
+        47.9,
+        49.4,
+        52.1
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "full",
+      "count": 8945,
+      "median_ms": 57.9,
+      "p95_ms": 60.2,
+      "min_ms": 56.9,
+      "samples": [
+        57.9,
+        57.7,
+        57.5,
+        60.2,
+        59.2,
+        58.0,
+        56.9,
+        56.9,
+        58.9,
+        59.2
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "count",
+      "count": 6145,
+      "median_ms": 38.7,
+      "p95_ms": 42.4,
+      "min_ms": 37.2,
+      "samples": [
+        38.4,
+        38.7,
+        37.8,
+        37.2,
+        37.5,
+        39.1,
+        41.8,
+        42.4,
+        39.6,
+        39.2
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "page100",
+      "count": 6145,
+      "median_ms": 38.4,
+      "p95_ms": 45.0,
+      "min_ms": 37.6,
+      "samples": [
+        37.9,
+        39.7,
+        45.0,
+        42.0,
+        44.9,
+        41.2,
+        38.4,
+        38.1,
+        38.0,
+        37.6
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "full",
+      "count": 6145,
+      "median_ms": 47.2,
+      "p95_ms": 53.0,
+      "min_ms": 45.9,
+      "samples": [
+        49.1,
+        47.4,
+        47.1,
+        45.9,
+        46.8,
+        47.2,
+        53.0,
+        48.2,
+        46.4,
+        47.6
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "count",
+      "count": 147332,
+      "median_ms": 58.4,
+      "p95_ms": 65.3,
+      "min_ms": 53.9,
+      "samples": [
+        62.2,
+        65.1,
+        57.8,
+        53.9,
+        58.4,
+        55.5,
+        63.1,
+        57.5,
+        62.3,
+        65.3
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "page100",
+      "count": 147332,
+      "median_ms": 61.2,
+      "p95_ms": 80.3,
+      "min_ms": 59.4,
+      "samples": [
+        61.2,
+        79.4,
+        63.9,
+        60.0,
+        59.4,
+        65.1,
+        60.0,
+        63.4,
+        80.3,
+        60.1
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "full",
+      "count": 147332,
+      "median_ms": 156.2,
+      "p95_ms": 164.5,
+      "min_ms": 149.4,
+      "samples": [
+        160.9,
+        157.1,
+        163.8,
+        164.5,
+        158.5,
+        153.5,
+        156.2,
+        149.4,
+        154.1,
+        153.8
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "count",
+      "count": 11715,
+      "median_ms": 38.3,
+      "p95_ms": 41.5,
+      "min_ms": 36.0,
+      "samples": [
+        39.0,
+        36.0,
+        37.1,
+        38.8,
+        40.3,
+        38.3,
+        39.6,
+        41.5,
+        36.0,
+        37.9
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "page100",
+      "count": 11715,
+      "median_ms": 37.9,
+      "p95_ms": 41.1,
+      "min_ms": 36.1,
+      "samples": [
+        37.0,
+        38.5,
+        37.9,
+        38.1,
+        36.1,
+        39.2,
+        36.3,
+        38.3,
+        41.1,
+        36.5
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "full",
+      "count": 11715,
+      "median_ms": 49.6,
+      "p95_ms": 53.8,
+      "min_ms": 45.6,
+      "samples": [
+        49.6,
+        50.9,
+        50.8,
+        53.8,
+        46.7,
+        47.6,
+        52.3,
+        51.0,
+        47.6,
+        45.6
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "count",
+      "count": 562,
+      "median_ms": 41.7,
+      "p95_ms": 43.9,
+      "min_ms": 36.8,
+      "samples": [
+        37.8,
+        36.8,
+        41.7,
+        42.5,
+        43.1,
+        41.9,
+        43.9,
+        42.8,
+        39.3,
+        41.4
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "page100",
+      "count": 562,
+      "median_ms": 42.6,
+      "p95_ms": 50.0,
+      "min_ms": 39.6,
+      "samples": [
+        39.6,
+        44.9,
+        50.0,
+        44.6,
+        45.5,
+        42.2,
+        42.6,
+        46.7,
+        42.2,
+        42.2
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "full",
+      "count": 562,
+      "median_ms": 42.1,
+      "p95_ms": 44.1,
+      "min_ms": 39.3,
+      "samples": [
+        43.2,
+        39.3,
+        39.4,
+        43.1,
+        42.8,
+        44.1,
+        42.1,
+        40.6,
+        42.9,
+        40.5
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "count",
+      "count": 1100032,
+      "median_ms": 42.5,
+      "p95_ms": 46.8,
+      "min_ms": 41.0,
+      "samples": [
+        41.0,
+        42.3,
+        43.2,
+        42.3,
+        42.5,
+        45.2,
+        43.7,
+        41.7,
+        45.2,
+        46.8
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "page100",
+      "count": 1100032,
+      "median_ms": 40.6,
+      "p95_ms": 48.6,
+      "min_ms": 36.5,
+      "samples": [
+        40.7,
+        40.8,
+        39.3,
+        38.1,
+        36.5,
+        36.6,
+        41.7,
+        40.6,
+        48.6,
+        44.3
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "full",
+      "count": 1100032,
+      "median_ms": 636.9,
+      "p95_ms": 702.5,
+      "min_ms": 603.0,
+      "samples": [
+        702.5,
+        654.5,
+        651.5,
+        636.9,
+        648.1,
+        603.0,
+        604.3,
+        645.1,
+        631.7,
+        628.0
+      ]
+    }
+  ],
+  "mem_after_queries": {
+    "private_mb": 376.5,
+    "ws_mb": 72.4
+  },
+  "finished": "2026-12-20T09:51:00"
+}

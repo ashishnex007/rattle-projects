@@ -16,6 +16,7 @@ Rattle toolchain in WSL.
 | `crates/is-winfs` | Windows (empty elsewhere) | Thin `unsafe` Win32 layer. Never parses record contents. |
 | `crates/is-service` | Windows | `isd`, the filename engine service |
 | `crates/is-cli` | everywhere | `is`, the command-line client |
+| `crates/is-bench` | everywhere | `isbench`: seeded benchmark datasets (see [bench/README.md](bench/README.md)) |
 
 The providers (apps, settings, bookmarks) and content-index crates arrive
 with Phases 3 and 4.
@@ -24,8 +25,8 @@ Rules the build enforces:
 
 - `unsafe` is forbidden everywhere except `is-winfs`, where every block needs
   a `// SAFETY:` comment.
-- Only `is-winfs` may depend on `windows-sys`, and only `is-service` may
-  depend on `is-winfs` (`deny.toml`).
+- Only `is-winfs` may depend on `windows-sys`, and only `is-service` and
+  `is-bench` may depend on `is-winfs` (`deny.toml`).
 - Dependencies must have permissive licences (`deny.toml`).
 
 ## Commands

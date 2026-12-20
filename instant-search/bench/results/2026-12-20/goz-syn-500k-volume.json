@@ -1,0 +1,759 @@
+{
+  "tool": "goz",
+  "dataset": "syn-500k",
+  "volume": "S:",
+  "expected_entries": 550000,
+  "scope": "volume",
+  "runs": 10,
+  "warmup": 2,
+  "started": "2026-12-20T09:47:54",
+  "baseline_volumes": [
+    {
+      "mount": "D:\\",
+      "entries": 11079,
+      "phase": "live"
+    },
+    {
+      "mount": "C:\\",
+      "entries": 2785968,
+      "phase": "live"
+    }
+  ],
+  "baseline_mem": {
+    "private_mb": 267.9,
+    "ws_mb": 3.5
+  },
+  "discovery_s": 16.98,
+  "cold_index_s": 4.58,
+  "client_version": "goz 0.7.2",
+  "peak_mem_during_index": {
+    "private_mb": 310.9,
+    "ws_mb": 46.7
+  },
+  "idle_mem": {
+    "private_mb": 310.9,
+    "ws_mb": 47.4
+  },
+  "idle_mem_minus_baseline": {
+    "private_mb": 43.0,
+    "ws_mb": 43.9
+  },
+  "status_text": "gozd status: 3 volume(s)\n  D:\\             11079 entries  phase=live\n           journal max 119 MiB\n           2 name(s) waiting to join the sort order\n           drift: 0 stale slot(s), 0 unknown delete(s), 989 placeholder(s)\n           mem MB used/alloc: total 1.6/1.6  entries 0.6/0.6  names 0.2/0.2  folded 0.3/0.3  frn[dense] 0.1/0.1  ntables 0.4/0.4  dirs 0.0/0.0\n  C:\\           2785976 entries  phase=live\n           journal max 119 MiB\n           428 name(s) waiting to join the sort order\n           drift: 1 stale slot(s), 3 unknown delete(s), 81918 placeholder(s)\n           mem MB used/alloc: total 248.2/258.6  entries 158.8/159.4  names 6.9/7.0  folded 34.6/35.2  frn[dense] 11.2/11.2  ntables 34.2/40.5  dirs 2.4/5.2\n  S:\\            550037 entries  phase=live\n           journal max 64 MiB\n           drift: 0 stale slot(s), 0 unknown delete(s), 10 placeholder(s)\n           mem MB used/alloc: total 40.1/40.3  entries 31.4/31.4  names 0.4/0.4  folded 1.7/1.7  frn[dense] 2.2/2.2  ntables 4.2/4.3  dirs 0.3/0.3\n  daemon: 326.0 MB private, 49.8 MB working set",
+  "spawn": {
+    "median_ms": 33.0,
+    "p95_ms": 40.2,
+    "min_ms": 31.6,
+    "samples": [
+      38.1,
+      37.7,
+      34.6,
+      35.1,
+      40.2,
+      32.7,
+      32.1,
+      33.0,
+      31.8,
+      31.6
+    ]
+  },
+  "queries": [
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "count",
+      "count": 2937,
+      "median_ms": 40.1,
+      "p95_ms": 42.3,
+      "min_ms": 38.9,
+      "samples": [
+        39.6,
+        39.4,
+        39.5,
+        38.9,
+        40.1,
+        42.3,
+        40.4,
+        41.5,
+        42.1,
+        40.6
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "page100",
+      "count": 2937,
+      "median_ms": 39.9,
+      "p95_ms": 41.5,
+      "min_ms": 38.4,
+      "samples": [
+        41.5,
+        41.3,
+        40.6,
+        38.4,
+        39.7,
+        39.7,
+        39.9,
+        40.5,
+        39.2,
+        40.0
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "full",
+      "count": 2937,
+      "median_ms": 40.7,
+      "p95_ms": 44.0,
+      "min_ms": 40.1,
+      "samples": [
+        40.5,
+        41.1,
+        40.7,
+        44.0,
+        42.1,
+        41.4,
+        40.2,
+        40.1,
+        40.6,
+        44.0
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "count",
+      "count": 5,
+      "median_ms": 38.3,
+      "p95_ms": 45.7,
+      "min_ms": 35.7,
+      "samples": [
+        38.9,
+        36.9,
+        40.1,
+        40.2,
+        38.3,
+        39.1,
+        45.7,
+        38.0,
+        35.7,
+        38.1
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "page100",
+      "count": 5,
+      "median_ms": 38.4,
+      "p95_ms": 40.1,
+      "min_ms": 36.1,
+      "samples": [
+        38.5,
+        40.1,
+        38.7,
+        38.1,
+        37.5,
+        38.9,
+        39.9,
+        37.4,
+        38.4,
+        36.1
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "full",
+      "count": 5,
+      "median_ms": 39.5,
+      "p95_ms": 42.3,
+      "min_ms": 37.7,
+      "samples": [
+        39.5,
+        37.7,
+        39.1,
+        38.0,
+        39.7,
+        38.8,
+        40.5,
+        42.3,
+        40.7,
+        41.3
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "count",
+      "count": 306691,
+      "median_ms": 39.2,
+      "p95_ms": 41.3,
+      "min_ms": 38.3,
+      "samples": [
+        41.1,
+        38.9,
+        38.9,
+        41.3,
+        39.2,
+        38.3,
+        39.7,
+        39.0,
+        39.4,
+        39.5
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "page100",
+      "count": 306691,
+      "median_ms": 40.2,
+      "p95_ms": 54.6,
+      "min_ms": 39.5,
+      "samples": [
+        40.0,
+        41.4,
+        40.3,
+        40.0,
+        40.0,
+        40.2,
+        39.5,
+        41.5,
+        54.6,
+        45.1
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "full",
+      "count": 306691,
+      "median_ms": 200.5,
+      "p95_ms": 208.3,
+      "min_ms": 189.3,
+      "samples": [
+        193.9,
+        201.8,
+        192.7,
+        198.1,
+        208.3,
+        189.3,
+        204.6,
+        200.5,
+        200.7,
+        200.7
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "count",
+      "count": 5135,
+      "median_ms": 37.5,
+      "p95_ms": 38.5,
+      "min_ms": 36.4,
+      "samples": [
+        37.7,
+        36.4,
+        38.5,
+        37.0,
+        38.0,
+        36.7,
+        37.0,
+        37.6,
+        38.5,
+        37.5
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "page100",
+      "count": 5135,
+      "median_ms": 40.6,
+      "p95_ms": 43.4,
+      "min_ms": 39.1,
+      "samples": [
+        40.6,
+        43.4,
+        41.6,
+        42.1,
+        42.8,
+        40.8,
+        39.5,
+        39.1,
+        39.9,
+        39.7
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "full",
+      "count": 5135,
+      "median_ms": 43.0,
+      "p95_ms": 48.2,
+      "min_ms": 39.8,
+      "samples": [
+        43.0,
+        45.2,
+        43.5,
+        45.5,
+        40.8,
+        42.1,
+        40.6,
+        39.8,
+        47.1,
+        48.2
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "count",
+      "count": 33374,
+      "median_ms": 38.6,
+      "p95_ms": 44.0,
+      "min_ms": 36.1,
+      "samples": [
+        39.7,
+        37.4,
+        41.7,
+        44.0,
+        36.1,
+        37.8,
+        39.4,
+        42.7,
+        38.2,
+        38.6
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "page100",
+      "count": 33374,
+      "median_ms": 37.9,
+      "p95_ms": 41.5,
+      "min_ms": 37.1,
+      "samples": [
+        40.7,
+        37.1,
+        38.9,
+        39.2,
+        41.5,
+        37.5,
+        39.9,
+        37.5,
+        37.8,
+        37.9
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "full",
+      "count": 33374,
+      "median_ms": 63.1,
+      "p95_ms": 68.7,
+      "min_ms": 62.1,
+      "samples": [
+        68.5,
+        68.7,
+        65.5,
+        62.1,
+        62.5,
+        62.5,
+        63.1,
+        65.5,
+        65.5,
+        62.6
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "count",
+      "count": 4378,
+      "median_ms": 44.3,
+      "p95_ms": 47.4,
+      "min_ms": 42.7,
+      "samples": [
+        43.1,
+        42.7,
+        44.5,
+        45.7,
+        44.6,
+        44.5,
+        47.4,
+        43.7,
+        44.3,
+        43.2
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "page100",
+      "count": 4378,
+      "median_ms": 46.9,
+      "p95_ms": 48.2,
+      "min_ms": 42.0,
+      "samples": [
+        47.5,
+        48.2,
+        47.1,
+        46.9,
+        46.4,
+        47.8,
+        47.9,
+        42.8,
+        43.1,
+        42.0
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "full",
+      "count": 4378,
+      "median_ms": 46.5,
+      "p95_ms": 65.8,
+      "min_ms": 43.2,
+      "samples": [
+        47.5,
+        43.8,
+        48.3,
+        65.8,
+        46.0,
+        51.0,
+        49.3,
+        46.5,
+        43.2,
+        44.7
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "count",
+      "count": 3033,
+      "median_ms": 38.2,
+      "p95_ms": 41.9,
+      "min_ms": 36.8,
+      "samples": [
+        38.7,
+        40.0,
+        36.8,
+        37.7,
+        39.2,
+        38.2,
+        37.0,
+        41.9,
+        40.4,
+        37.1
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "page100",
+      "count": 3033,
+      "median_ms": 39.0,
+      "p95_ms": 41.6,
+      "min_ms": 37.8,
+      "samples": [
+        37.8,
+        41.6,
+        40.6,
+        39.0,
+        37.9,
+        38.9,
+        38.4,
+        39.8,
+        39.3,
+        40.5
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "full",
+      "count": 3033,
+      "median_ms": 45.7,
+      "p95_ms": 51.6,
+      "min_ms": 43.4,
+      "samples": [
+        45.4,
+        51.6,
+        47.9,
+        45.4,
+        48.1,
+        45.7,
+        46.2,
+        43.4,
+        44.8,
+        46.7
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "count",
+      "count": 73577,
+      "median_ms": 45.7,
+      "p95_ms": 49.5,
+      "min_ms": 42.7,
+      "samples": [
+        46.6,
+        43.9,
+        45.6,
+        45.7,
+        44.2,
+        49.2,
+        42.7,
+        49.5,
+        48.7,
+        47.9
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "page100",
+      "count": 73577,
+      "median_ms": 48.6,
+      "p95_ms": 53.7,
+      "min_ms": 45.5,
+      "samples": [
+        50.6,
+        49.4,
+        50.1,
+        45.5,
+        48.6,
+        48.6,
+        47.7,
+        53.7,
+        49.1,
+        47.6
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "full",
+      "count": 73577,
+      "median_ms": 103.9,
+      "p95_ms": 110.2,
+      "min_ms": 101.0,
+      "samples": [
+        103.1,
+        104.5,
+        107.9,
+        110.2,
+        103.1,
+        103.9,
+        101.4,
+        109.1,
+        105.0,
+        101.0
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "count",
+      "count": 5808,
+      "median_ms": 38.9,
+      "p95_ms": 43.1,
+      "min_ms": 36.2,
+      "samples": [
+        38.8,
+        38.9,
+        39.9,
+        37.8,
+        38.6,
+        39.8,
+        39.6,
+        43.1,
+        39.8,
+        36.2
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "page100",
+      "count": 5808,
+      "median_ms": 41.0,
+      "p95_ms": 44.0,
+      "min_ms": 37.2,
+      "samples": [
+        38.5,
+        43.4,
+        39.7,
+        43.3,
+        43.5,
+        44.0,
+        42.9,
+        41.0,
+        37.2,
+        38.1
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "full",
+      "count": 5808,
+      "median_ms": 45.8,
+      "p95_ms": 49.7,
+      "min_ms": 43.9,
+      "samples": [
+        48.4,
+        43.9,
+        45.2,
+        45.9,
+        49.1,
+        49.7,
+        47.3,
+        45.5,
+        45.7,
+        45.8
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "count",
+      "count": 285,
+      "median_ms": 39.9,
+      "p95_ms": 45.6,
+      "min_ms": 37.7,
+      "samples": [
+        39.9,
+        37.7,
+        40.3,
+        42.3,
+        39.6,
+        40.3,
+        40.2,
+        45.6,
+        39.8,
+        39.7
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "page100",
+      "count": 285,
+      "median_ms": 40.9,
+      "p95_ms": 48.6,
+      "min_ms": 39.0,
+      "samples": [
+        39.0,
+        40.9,
+        40.3,
+        40.0,
+        48.6,
+        40.1,
+        40.9,
+        41.3,
+        41.8,
+        43.2
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "full",
+      "count": 285,
+      "median_ms": 41.5,
+      "p95_ms": 45.2,
+      "min_ms": 39.5,
+      "samples": [
+        39.5,
+        41.6,
+        41.5,
+        43.6,
+        42.1,
+        42.1,
+        41.4,
+        45.2,
+        39.6,
+        41.4
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "count",
+      "count": 550035,
+      "median_ms": 38.5,
+      "p95_ms": 40.9,
+      "min_ms": 37.0,
+      "samples": [
+        40.5,
+        40.9,
+        40.6,
+        38.1,
+        39.2,
+        37.8,
+        37.1,
+        38.7,
+        37.0,
+        38.5
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "page100",
+      "count": 550035,
+      "median_ms": 39.7,
+      "p95_ms": 45.0,
+      "min_ms": 38.3,
+      "samples": [
+        43.2,
+        43.1,
+        45.0,
+        39.8,
+        39.7,
+        39.2,
+        39.0,
+        38.3,
+        40.2,
+        38.9
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "full",
+      "count": 550035,
+      "median_ms": 305.9,
+      "p95_ms": 317.4,
+      "min_ms": 292.1,
+      "samples": [
+        304.9,
+        308.3,
+        292.1,
+        305.9,
+        316.0,
+        317.4,
+        317.2,
+        315.6,
+        302.3,
+        294.4
+      ]
+    }
+  ],
+  "mem_after_queries": {
+    "private_mb": 331.8,
+    "ws_mb": 58.0
+  },
+  "finished": "2026-12-20T09:49:35"
+}
