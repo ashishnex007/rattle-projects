@@ -39,7 +39,8 @@ is search ext:pdf invoice      # first 100 matches, goz/Everything syntax
 is search --all size:>1gb
 is content add C:\Users\me\Documents   # index the words inside documents there
 is content search "quarterly report"  # files containing the phrase, with a snippet
-is content refresh                   # pick up new, changed and deleted files
+is content refresh                   # pick up changes now (the background indexer
+                                     # does this by itself while the tray app runs)
 ```
 
 ## Layout
@@ -49,7 +50,7 @@ is content refresh                   # pick up new, changed and deleted files
 | `crates/is-goz` | everywhere (connects on Windows) | Client for `gozd` over its named pipe, using goz's own protocol codec. Checks the pipe belongs to the elevated daemon. |
 | `crates/is-app` | everywhere (built for Windows) | `instantsearch`, the search window: egui with the OpenGL backend ([decisions/0002](docs/decisions/0002-egui-for-the-search-window.md)). Apps and settings rank on every keystroke; files come from goz on a background thread. |
 | `crates/is-cli` | everywhere | `is`, the command-line client |
-| `crates/is-content` | everywhere | Content search: text from plain-text files, Office and OpenDocument files (ZIP + XML, capped) and PDFs, in a Tantivy index of the folders the user adds. Stores words, not text. PDFs are parsed by the `is-extract` worker process, killed and restarted after a 20 s timeout or a crash. |
+| `crates/is-content` | everywhere | Content search: text from plain-text files, Office and OpenDocument files (ZIP + XML, capped) and PDFs, in a Tantivy index of the folders the user adds. Stores words, not text. PDFs are parsed by the `is-extract` worker process, killed and restarted after a 20 s timeout or a crash. `iscontent` is the background indexer: it watches the folders and re-reads only changed files, at idle priority. |
 | `crates/is-providers` | everywhere (apps on Windows) | Installed apps (the shell's Applications folder) and Windows settings pages (`data/settings.tsv`, from Microsoft's ms-settings list), ranked with `is-core`'s matcher |
 | `crates/is-core` | everywhere | Our own portable logic: the launcher-style matcher so far. No I/O, no Windows, no `unsafe`. |
 | `crates/is-proto` | everywhere | Protocol between our own processes (UI, content indexer) |
@@ -58,8 +59,9 @@ is content refresh                   # pick up new, changed and deleted files
 
 The tray menu has Show, Start with Windows (written to the registry only
 when ticked) and Quit. A second `instantsearch` brings up the running copy.
-Content search runs from the command line for now; a background indexer and
-content results in the window come next.
+The tray app starts the background content indexer (`iscontent`) and stops it
+on Quit; a new or changed file is searchable about 2 s later. Content results in
+the window come next.
 
 Rules the build enforces:
 

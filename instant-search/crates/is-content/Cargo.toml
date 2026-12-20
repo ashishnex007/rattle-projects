@@ -11,11 +11,19 @@ repository.workspace = true
 name = "is-extract"
 path = "src/bin/is-extract.rs"
 
+[[bin]]
+name = "iscontent"
+path = "src/bin/iscontent.rs"
+
 [dependencies]
 tantivy.workspace = true
 zip.workspace = true
 quick-xml.workspace = true
 pdf-extract.workspace = true
+notify.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+is-winfs.workspace = true
 
 [lints]
 workspace = true

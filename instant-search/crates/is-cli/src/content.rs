@@ -10,13 +10,32 @@ use is_content::{
 
 /// The index folder: `IS_CONTENT_DIR` if set (tests, experiments), else the
 /// per-user default.
-fn index() -> Result<ContentIndex, String> {
-    let dir = std::env::var_os("IS_CONTENT_DIR")
+fn index_dir() -> Result<PathBuf, String> {
+    std::env::var_os("IS_CONTENT_DIR")
         .map(PathBuf::from)
         .or_else(is_content::default_dir)
-        .ok_or("cannot tell where to keep the content index (no LOCALAPPDATA or HOME)")?;
+        .ok_or_else(|| {
+            "cannot tell where to keep the content index (no LOCALAPPDATA or HOME)".into()
+        })
+}
+
+/// The index for writing (created if needed): add, refresh.
+fn index() -> Result<ContentIndex, String> {
+    let dir = index_dir()?;
     ContentIndex::open(&dir)
         .map_err(|e| format!("opening the content index in {}: {e}", dir.display()))
+}
+
+/// The index for reading only: search, status. Never creates one, so a
+/// reader cannot start an empty index where the background indexer writes.
+fn existing_index() -> Result<ContentIndex, String> {
+    let dir = index_dir()?;
+    ContentIndex::open_existing(&dir).map_err(|e| match e.kind() {
+        std::io::ErrorKind::NotFound => {
+            "no content index yet: add a folder with `is content add FOLDER`".into()
+        }
+        _ => format!("opening the content index in {}: {e}", dir.display()),
+    })
 }
 
 pub fn add(folder: &str) -> Result<(), String> {
@@ -64,7 +83,7 @@ fn list(what: &str, problems: &[(PathBuf, String)]) {
 }
 
 pub fn search(query: &str, limit: usize) -> Result<(), String> {
-    let idx = index()?;
+    let idx = existing_index()?;
     let started = Instant::now();
     let hits = idx.search(query, limit).map_err(|e| e.to_string())?;
     let took = started.elapsed();
@@ -110,7 +129,7 @@ fn snippet_terms(query: &str) -> Vec<String> {
 }
 
 pub fn status() -> Result<(), String> {
-    let idx = index()?;
+    let idx = existing_index()?;
     let roots = idx.roots().map_err(|e| e.to_string())?;
     println!("{} files indexed in {} folders", idx.len(), roots.len());
     for root in roots {
