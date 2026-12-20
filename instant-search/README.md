@@ -4,9 +4,9 @@ A local-first search tool for Windows: files, apps, settings and document
 contents in one search box, with structured queries such as "large videos
 older than 6 months".
 
-Status: a first search window (`instantsearch`) and the `is` command line find
-apps, Windows settings and files (through goz) and open them. The window opens
-on launch for now; the tray icon and global hotkey come next.
+Status: the search window (`instantsearch`) stays in the tray and comes up with
+Alt+Space; it and the `is` command line find apps, Windows settings and files
+(through goz) and open them.
 
 - [docs/ASSESSMENT.md](docs/ASSESSMENT.md): research, architecture, roadmap.
 - [docs/decisions/](docs/decisions/): decisions that changed the plan. Read
@@ -28,7 +28,9 @@ gozd install
 Then, unelevated:
 
 ```powershell
-instantsearch                  # the search window: type, Up/Down, Enter; Esc closes
+instantsearch                  # starts the tray app and shows the window
+                               # Alt+Space (or Ctrl+Alt+Space if taken) shows it again;
+                               # Esc, opening something or clicking elsewhere hides it
 is find vsc                    # apps, settings, then files: launcher-style matching
 is find dark mode              # finds Settings > Colors through its keywords
 is open bluetooth              # opens the best app or settings page
@@ -47,20 +49,23 @@ is search --all size:>1gb
 | `crates/is-providers` | everywhere (apps on Windows) | Installed apps (the shell's Applications folder) and Windows settings pages (`data/settings.tsv`, from Microsoft's ms-settings list), ranked with `is-core`'s matcher |
 | `crates/is-core` | everywhere | Our own portable logic: the launcher-style matcher so far. No I/O, no Windows, no `unsafe`. |
 | `crates/is-proto` | everywhere | Protocol between our own processes (UI, content indexer) |
-| `crates/is-winfs` | Windows (empty elsewhere) | Thin `unsafe` Win32 layer: sparse files, the Applications folder (COM) |
+| `crates/is-winfs` | Windows (empty elsewhere) | Thin `unsafe` Win32 layer: sparse files, the Applications folder (COM), the single running copy (named mutex and event) |
 | `crates/is-bench` | everywhere | `isbench`: seeded benchmark datasets (see [bench/README.md](bench/README.md)) |
 
-The tray icon, global hotkey and content index arrive in later phases.
+The tray menu has Show, Start with Windows (written to the registry only
+when ticked) and Quit. A second `instantsearch` brings up the running copy.
+The content index arrives in a later phase.
 
 Rules the build enforces:
 
 - `unsafe` is forbidden everywhere except `is-winfs`, where every block needs
   a `// SAFETY:` comment.
 - Win32 calls stay in `is-winfs`: `unsafe` is forbidden everywhere else, and no
-  Win32 call is possible without it. Only `is-providers` and `is-bench` may
-  depend on `is-winfs` (`deny.toml`).
-- Dependencies must have permissive licences (font licences only for egui's
-  fallback fonts), and come from crates.io, except goz, which is a git
+  Win32 call is possible without it. Only `is-providers`, `is-app` and
+  `is-bench` may depend on `is-winfs` (`deny.toml`).
+- Dependencies must have permissive licences, with two narrow exceptions:
+  font licences for egui's fallback fonts, and MPL-2.0 for the unmodified
+  helper `option-ext`. They come from crates.io, except goz, which is a git
   dependency pinned to a release tag (`deny.toml`).
 
 ## Commands

@@ -32,3 +32,18 @@ here), and a bridge (FFI or a pipe) to that Rust code.
   Win32 work in `is-winfs` later; WinUI would have made those easier.
 - If the measured criteria fail, the fallback is a hand-written Win32 window
   (Heimdall's approach), not WinUI.
+
+## Measured (2026-12-20, release build, Ryzen 5 5600H)
+
+| Criterion | Target | Measured |
+|---|---|---|
+| Hotkey or second launch to first frame, resident | ≤ 100 ms | 100.6–101.1 ms |
+| Cold start to first frame | (none) | 250–415 ms |
+| Memory, idle | ≤ 100 MB working set | 97 MB private, 111–117 MB working set |
+
+The ~100 ms is a floor set by eframe, not by our code: on Windows a hidden
+window gets no redraw events, so eframe repaints hidden windows at most
+every 100 ms (`INVISIBLE_WINDOW_REPAINT_INTERVAL`, egui issue 7776). Ways
+under it, not yet tried: keep the window shown but off-screen and out of the
+taskbar instead of hidden, or show it with Win32 from the hotkey thread.
+The working set is over target; not yet profiled.

@@ -2,17 +2,22 @@
 //!
 //! Type to see apps and Windows settings at once and files from goz as they
 //! arrive. Up/Down move, Enter opens, Ctrl+Enter shows a file in Explorer,
-//! Ctrl+Shift+C copies its path, Esc closes.
+//! Ctrl+Shift+C copies its path, Esc hides the window.
 //!
-//! For now the window opens on launch and closes after opening something;
-//! the tray icon and global hotkey come next.
+//! On Windows one copy runs per session and stays in the tray: the hotkey
+//! (Alt+Space, or Ctrl+Alt+Space if that is taken) or a click on the tray
+//! icon shows the window; opening something, Esc, or clicking elsewhere
+//! hides it. Launching it again shows the running copy. `--background`
+//! starts hidden (used when it starts with Windows).
 //!
-//! `IS_TRACE=<file>` appends start-up timings to that file.
+//! `IS_TRACE=<file>` appends timings to that file.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
 mod model;
+#[cfg(windows)]
+mod resident;
 
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Instant;
@@ -25,16 +30,38 @@ use model::{FILE_ROWS, Model, Row};
 
 const WIDTH: f32 = 680.0;
 const HEIGHT: f32 = 460.0;
+/// The session-wide name of the single running copy.
+#[cfg(windows)]
+const INSTANCE: &str = "InstantSearch";
 
 fn main() -> eframe::Result {
     let started = Instant::now();
+    let background = std::env::args().any(|a| a == "--background");
+
+    #[cfg(windows)]
+    let instance = match is_winfs::instance::Instance::acquire(INSTANCE) {
+        Ok(is_winfs::instance::Acquire::First(instance)) => Some(instance),
+        Ok(is_winfs::instance::Acquire::AlreadyRunning) => {
+            // Bring up the copy that is already running, and leave.
+            let _ = is_winfs::instance::request_show(INSTANCE);
+            return Ok(());
+        }
+        Err(e) => {
+            trace(&format!(
+                "single-instance check failed, running anyway: {e}"
+            ));
+            None
+        }
+    };
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("InstantSearch")
             .with_inner_size([WIDTH, HEIGHT])
             .with_resizable(false)
             .with_decorations(false)
-            .with_always_on_top(),
+            .with_always_on_top()
+            .with_visible(!background),
         centered: true,
         renderer: eframe::Renderer::Glow,
         ..Default::default()
@@ -42,7 +69,12 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "InstantSearch",
         options,
-        Box::new(move |cc| Ok(Box::new(App::new(cc, started)))),
+        Box::new(move |cc| {
+            let app = App::new(cc, started, !background);
+            #[cfg(windows)]
+            let app = app.resident(cc, instance);
+            Ok(Box::new(app))
+        }),
     )
 }
 
@@ -52,13 +84,21 @@ struct App {
     items: Vec<Item>,
     apps: Option<Receiver<std::io::Result<Vec<Item>>>>,
     files: Files,
+    #[cfg(windows)]
+    resident: Option<resident::Resident>,
+    visible: bool,
+    /// The window has had keyboard focus since it was last shown, so losing
+    /// it now means the user clicked elsewhere.
+    had_focus: bool,
+    /// Quit was chosen: let the close through instead of hiding.
+    quitting: bool,
     started: Instant,
     traced_first_frame: bool,
     error: Option<String>,
 }
 
 impl App {
-    fn new(cc: &eframe::CreationContext<'_>, started: Instant) -> App {
+    fn new(cc: &eframe::CreationContext<'_>, started: Instant, visible: bool) -> App {
         use_windows_font(&cc.egui_ctx);
         let (send, apps) = channel();
         let ctx = cc.egui_ctx.clone();
@@ -72,10 +112,74 @@ impl App {
             items: is_providers::settings(),
             apps: Some(apps),
             files: Files::start(move || ctx.request_repaint(), FILE_ROWS),
+            #[cfg(windows)]
+            resident: None,
+            visible,
+            had_focus: false,
+            quitting: false,
             started,
             traced_first_frame: false,
             error: None,
         }
+    }
+
+    /// Adds the tray icon and hotkey, and lets later launches show this copy.
+    #[cfg(windows)]
+    fn resident(
+        mut self,
+        cc: &eframe::CreationContext<'_>,
+        instance: Option<is_winfs::instance::Instance>,
+    ) -> App {
+        match resident::Resident::start(&cc.egui_ctx) {
+            Ok(r) => {
+                if let Some(instance) = instance {
+                    let (requests, ctx) = (r.requests.clone(), cc.egui_ctx.clone());
+                    instance.on_show_request(move || {
+                        requests.ask(&requests.show);
+                        ctx.request_repaint();
+                    });
+                    // `Instance` has no Drop: its mutex and event stay open
+                    // until the process exits, which keeps later launches out.
+                }
+                trace(&format!("resident; hotkey {:?}", r.hotkey));
+                self.resident = Some(r);
+            }
+            Err(e) => self.error = Some(format!("no tray icon or hotkey: {e}")),
+        }
+        self
+    }
+
+    /// Whether the window hides (resident in the tray) or closes for good.
+    fn resident_mode(&self) -> bool {
+        #[cfg(windows)]
+        return self.resident.is_some();
+        #[cfg(not(windows))]
+        false
+    }
+
+    /// Brings the window up (asked for by the hotkey, the tray or a later
+    /// launch; all of those exist on Windows only).
+    #[cfg(windows)]
+    fn show(&mut self, ctx: &egui::Context) {
+        self.visible = true;
+        self.had_focus = false;
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        ctx.request_repaint();
+    }
+
+    /// Hides the window and forgets the query, so the next show starts fresh.
+    /// Without a tray to come back from, closes instead.
+    fn hide(&mut self, ctx: &egui::Context) {
+        if !self.resident_mode() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        self.visible = false;
+        self.had_focus = false;
+        self.error = None;
+        self.model.set_query("", &self.items);
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
     }
 
     /// Takes in whatever the background threads have finished.
@@ -102,7 +206,7 @@ impl App {
         }
     }
 
-    /// Opens the selected row (or shows it in Explorer); closes the window
+    /// Opens the selected row (or shows it in Explorer); hides the window
     /// if that worked.
     fn activate(&mut self, ctx: &egui::Context, reveal: bool) {
         let Some(row) = self.model.selected() else {
@@ -114,7 +218,7 @@ impl App {
             Row::File { path, .. } => is_providers::open_path(path),
         };
         match outcome {
-            Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            Ok(()) => self.hide(ctx),
             Err(e) => self.error = Some(format!("could not open {}: {e}", row.title())),
         }
     }
@@ -123,7 +227,7 @@ impl App {
         use egui::{Key, Modifiers};
         let pressed = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
         if pressed(Modifiers::NONE, Key::Escape) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            self.hide(ctx);
         }
         if pressed(Modifiers::NONE, Key::ArrowDown) {
             self.model.move_selection(1);
@@ -145,13 +249,63 @@ impl App {
 }
 
 impl eframe::App for App {
+    /// Runs every frame, and also while hidden whenever a background thread
+    /// (hotkey, tray, another launch) wakes the window.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(windows)]
+        if let Some(r) = &self.resident {
+            use resident::Requests;
+            let requests = r.requests.clone();
+            if Requests::take(&requests.autostart_clicked)
+                && let Err(e) = r.apply_autostart()
+            {
+                self.error = Some(format!("start with Windows: {e}"));
+            }
+            if Requests::take(&requests.quit) {
+                self.quitting = true;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            if Requests::take(&requests.toggle) {
+                if self.visible {
+                    self.hide(ctx)
+                } else {
+                    self.show(ctx)
+                }
+            }
+            if Requests::take(&requests.show) {
+                self.show(ctx);
+            }
+        }
+        // The window's own close button (or Alt+F4) hides it while resident.
+        if ctx.input(|i| i.viewport().close_requested()) && self.resident_mode() && !self.quitting {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.hide(ctx);
+        }
+        self.receive();
+    }
+
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = &root.ctx().clone();
         if !self.traced_first_frame {
             self.traced_first_frame = true;
             trace(&format!("first frame after {:?}", self.started.elapsed()));
         }
-        self.receive();
+        #[cfg(windows)]
+        if let Some(r) = &self.resident
+            && let Some(asked) = r.requests.asked_at.lock().ok().and_then(|mut a| a.take())
+        {
+            trace(&format!(
+                "frame {:?} after the show was asked for",
+                asked.elapsed()
+            ));
+        }
+        // Clicking elsewhere hides the window, as launchers do.
+        let focused = ctx.input(|i| i.viewport().focused.unwrap_or(false));
+        if focused {
+            self.had_focus = true;
+        } else if self.had_focus && self.visible {
+            self.hide(ctx);
+        }
         self.keys(ctx);
 
         egui::CentralPanel::default().show(root, |ui| {
@@ -191,7 +345,7 @@ impl eframe::App for App {
                 );
                 let note = self.error.as_deref().or(self.model.files_note.as_deref());
                 if let Some(note) = note {
-                    ui.colored_label(ui.visuals().warn_fg_color, format!("Files: {note}"));
+                    ui.colored_label(ui.visuals().warn_fg_color, note);
                 }
             });
         });
