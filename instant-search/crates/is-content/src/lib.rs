@@ -7,6 +7,8 @@
 
 pub mod extract;
 pub mod index;
+mod office;
+pub mod pdf;
 
 use std::path::PathBuf;
 
