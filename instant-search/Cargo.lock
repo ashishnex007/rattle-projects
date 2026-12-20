@@ -2083,6 +2083,7 @@ version = "0.0.0"
 dependencies = [
  "eframe",
  "global-hotkey",
+ "is-content",
  "is-goz",
  "is-providers",
  "is-winfs",

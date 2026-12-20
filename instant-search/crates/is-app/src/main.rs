@@ -14,6 +14,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod content;
 mod files;
 mod model;
 #[cfg(windows)]
@@ -25,8 +26,9 @@ use std::time::Instant;
 use eframe::egui;
 use is_providers::Item;
 
+use content::Content;
 use files::Files;
-use model::{FILE_ROWS, Model, Row};
+use model::{CONTENT_ROWS, FILE_ROWS, Model, Row};
 
 const WIDTH: f32 = 680.0;
 const HEIGHT: f32 = 460.0;
@@ -84,6 +86,7 @@ struct App {
     items: Vec<Item>,
     apps: Option<Receiver<std::io::Result<Vec<Item>>>>,
     files: Files,
+    content: Content,
     #[cfg(windows)]
     resident: Option<resident::Resident>,
     /// The background content indexer this copy started, stopped on Quit.
@@ -115,6 +118,15 @@ impl App {
             items: is_providers::settings(),
             apps: Some(apps),
             files: Files::start(move || ctx.request_repaint(), FILE_ROWS),
+            content: {
+                let ctx = cc.egui_ctx.clone();
+                // A few extra, since files already listed by name are left out.
+                Content::start(
+                    content_dir(),
+                    move || ctx.request_repaint(),
+                    CONTENT_ROWS * 2,
+                )
+            },
             #[cfg(windows)]
             resident: None,
             #[cfg(windows)]
@@ -210,6 +222,12 @@ impl App {
         for (query, answer) in self.files.answers() {
             self.model.set_files(&query, answer);
         }
+        for (query, hits) in self.content.answers() {
+            self.model.set_content(
+                &query,
+                hits.into_iter().map(|h| (h.path, h.snippet)).collect(),
+            );
+        }
     }
 
     /// Opens the selected row (or shows it in Explorer); hides the window
@@ -220,8 +238,10 @@ impl App {
         };
         let outcome = match row {
             Row::Item(item) => is_providers::open(item),
-            Row::File { path, .. } if reveal => is_providers::reveal_path(path),
-            Row::File { path, .. } => is_providers::open_path(path),
+            Row::File { path, .. } | Row::Content { path, .. } if reveal => {
+                is_providers::reveal_path(path)
+            }
+            Row::File { path, .. } | Row::Content { path, .. } => is_providers::open_path(path),
         };
         match outcome {
             Ok(()) => self.hide(ctx),
@@ -370,6 +390,7 @@ impl eframe::App for App {
                 let query = self.model.query.clone();
                 self.model.set_query(&query, &self.items);
                 self.files.request(&query);
+                self.content.request(&query);
             }
             ui.add_space(6.0);
 
@@ -435,6 +456,13 @@ fn row_ui(ui: &mut egui::Ui, index: usize, row: &Row, selected: bool) -> egui::R
         response.scroll_to_me(None);
     }
     response
+}
+
+/// The content index folder: `IS_CONTENT_DIR` if set, else the per-user default.
+fn content_dir() -> Option<std::path::PathBuf> {
+    std::env::var_os("IS_CONTENT_DIR")
+        .map(std::path::PathBuf::from)
+        .or_else(is_content::default_dir)
 }
 
 /// Windows' own UI font first, egui's built-in fonts as the fallback.
