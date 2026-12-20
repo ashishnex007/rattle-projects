@@ -1,0 +1,17 @@
+[package]
+name = "is-providers"
+description = "InstantSearch result providers: installed apps and Windows settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+is-core.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+is-winfs.workspace = true
+
+[lints]
+workspace = true

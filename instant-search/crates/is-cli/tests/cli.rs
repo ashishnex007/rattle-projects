@@ -35,12 +35,15 @@ fn help_succeeds() {
 
 #[test]
 fn bad_arguments_are_a_usage_error() {
-    let cases: [&[&str]; 5] = [
+    let cases: [&[&str]; 8] = [
         &["--bogus"],
         &[],
         &["search"],
         &["search", "-n"],
         &["search", "-n", "x", "a"],
+        &["find"],
+        &["find", "-n", "3"],
+        &["open"],
     ];
     for args in cases {
         let out = is().args(args).output().unwrap();
