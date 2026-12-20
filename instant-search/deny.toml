@@ -27,6 +27,10 @@ confidence-threshold = 0.9
 # (OFL.txt, UFL.txt in that crate).
 exceptions = [
     { crate = "epaint_default_fonts", allow = ["OFL-1.1", "Ubuntu-font-1.0"] },
+    # A tiny helper crate under tray-icon (via dirs). MPL-2.0 is file-level
+    # copyleft: used unmodified, it only obliges us to keep its source
+    # available, which crates.io does. Do not modify or vendor it.
+    { crate = "option-ext", allow = ["MPL-2.0"] },
 ]
 # The list above is policy, not an inventory: don't warn when no dependency
 # uses one of them yet.
@@ -45,7 +49,7 @@ allow-wildcard-paths = true
 deny = [
     # is-core stays portable: only the providers (apps) and the benchmark
     # tools (sparse files) use is-winfs.
-    { name = "is-winfs", wrappers = ["is-providers", "is-bench"] },
+    { name = "is-winfs", wrappers = ["is-providers", "is-app", "is-bench"] },
 ]
 
 [sources]

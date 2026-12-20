@@ -17,6 +17,9 @@ is-providers.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 is-goz.workspace = true
+is-winfs.workspace = true
+tray-icon.workspace = true
+global-hotkey.workspace = true
 
 [lints]
 workspace = true
