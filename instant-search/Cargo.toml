@@ -9,9 +9,8 @@ rust-version = "1.100"
 publish = false
 repository = "https://github.com/ashishnex007/rattle-projects"
 
-# Add is-core here when a crate first depends on it (Phase 2); cargo warns on
-# unused workspace dependencies.
 [workspace.dependencies]
+is-content = { path = "crates/is-content" }
 is-core = { path = "crates/is-core" }
 is-goz = { path = "crates/is-goz" }
 is-providers = { path = "crates/is-providers" }
@@ -19,6 +18,8 @@ is-proto = { path = "crates/is-proto" }
 is-winfs = { path = "crates/is-winfs" }
 windows-sys = "0.101"
 windows = "0.101"
+# Content search index (is-content).
+tantivy = "0.27"
 # Tray icon and global hotkey for the resident window (Windows only).
 tray-icon = "0.28"
 global-hotkey = "0.11"
