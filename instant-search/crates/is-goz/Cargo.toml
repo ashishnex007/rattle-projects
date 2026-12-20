@@ -1,0 +1,17 @@
+[package]
+name = "is-goz"
+description = "Client for the goz filename engine (gozd) over its named pipe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+goz-core.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+goz-winfs.workspace = true
+
+[lints]
+workspace = true

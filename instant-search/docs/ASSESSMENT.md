@@ -6,6 +6,17 @@ Every performance number below comes from the projects' own documentation,
 measured by their authors on their own hardware. Treat those numbers as claims
 to check, not baselines.
 
+> **Updated 2026-12-20, after the Phase 1b baselines.** Two things below are
+> superseded:
+> - **The own filename engine (§4.1 `isd`, §9 Phase 2) is replaced by goz**,
+>   used through its pipe protocol. Our work goes into features. See
+>   [decisions/0001](decisions/0001-goz-as-filename-engine.md).
+> - **The provisional targets in §7.3 are replaced** by the measured bars in
+>   [bench/results/2026-12-20/FINDINGS.md](../bench/results/2026-12-20/FINDINGS.md).
+>
+> The research (§2, §3), the rest of the architecture, the benchmark plan and
+> the risks still stand.
+
 Contents:
 
 1. [Summary and recommendation](#1-summary-and-recommendation)

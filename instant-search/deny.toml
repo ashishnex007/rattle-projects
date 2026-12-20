@@ -31,13 +31,15 @@ multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
 deny = [
-    # Only is-winfs talks to Win32 directly (docs/ASSESSMENT.md §5).
-    { name = "windows-sys", wrappers = ["is-winfs"] },
-    # Only the service (and the benchmark tools, to make test files sparse)
-    # may use is-winfs; is-core in particular stays portable.
-    { name = "is-winfs", wrappers = ["is-service", "is-bench"] },
+    # Only is-winfs (and goz's own Win32 layer) talk to Win32 directly
+    # (docs/ASSESSMENT.md §5).
+    { name = "windows-sys", wrappers = ["is-winfs", "goz-winfs"] },
+    # is-core stays portable: only the benchmark tools use is-winfs for now.
+    { name = "is-winfs", wrappers = ["is-bench"] },
 ]
 
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+# goz, the filename engine (docs/decisions/0001). Nothing else from git.
+allow-git = ["https://github.com/mustafaahci/goz"]

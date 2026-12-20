@@ -12,9 +12,14 @@ repository = "https://github.com/ashishnex007/rattle-projects"
 # Add is-core here when a crate first depends on it (Phase 2); cargo warns on
 # unused workspace dependencies.
 [workspace.dependencies]
+is-goz = { path = "crates/is-goz" }
 is-proto = { path = "crates/is-proto" }
 is-winfs = { path = "crates/is-winfs" }
 windows-sys = "0.101"
+# goz, the filename engine (docs/decisions/0001). Not on crates.io; pinned to a
+# release tag, upgraded on purpose. Allowed by name in deny.toml.
+goz-core = { git = "https://github.com/mustafaahci/goz", tag = "v0.7.2" }
+goz-winfs = { git = "https://github.com/mustafaahci/goz", tag = "v0.7.2" }
 
 # Every crate inherits these, except is-winfs, the one crate allowed `unsafe`
 # (see docs/ASSESSMENT.md §5). It repeats the clippy list in its own manifest.
