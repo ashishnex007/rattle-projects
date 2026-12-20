@@ -91,7 +91,7 @@ struct App {
     resident: Option<resident::Resident>,
     /// The background content indexer this copy started, stopped on Quit.
     #[cfg(windows)]
-    indexer: Option<std::process::Child>,
+    indexer: Option<Indexer>,
     visible: bool,
     /// The window has had keyboard focus since it was last shown, so losing
     /// it now means the user clicked elsewhere.
@@ -278,18 +278,28 @@ impl App {
     /// Stops the indexer this copy started (if it is still running).
     #[cfg(windows)]
     fn stop_indexer(&mut self) {
-        if let Some(mut child) = self.indexer.take() {
-            let _ = child.kill();
-            let _ = child.wait();
+        if let Some(mut indexer) = self.indexer.take() {
+            let _ = indexer.child.kill();
+            let _ = indexer.child.wait();
         }
     }
 }
 
-/// Starts the background content indexer (`iscontent`, beside this program)
-/// with no console window. If one already runs for this session it exits at
-/// once, so starting it is always safe.
+/// The background content indexer this copy started.
 #[cfg(windows)]
-fn start_indexer() -> Option<std::process::Child> {
+struct Indexer {
+    child: std::process::Child,
+    /// Holds the indexer (and the PDF worker it starts) in a job that
+    /// Windows closes when this process ends however it ends, so a crash or
+    /// Task Manager here cannot leave the indexer running on its own.
+    _job: Option<is_winfs::job::KillOnClose>,
+}
+
+/// Starts the background content indexer (`iscontent`, beside this program)
+/// with no console window, tied to this process's lifetime. If one already
+/// runs for this session it exits at once, so starting it is always safe.
+#[cfg(windows)]
+fn start_indexer() -> Option<Indexer> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let exe = std::env::current_exe()
@@ -299,16 +309,23 @@ fn start_indexer() -> Option<std::process::Child> {
         trace(&format!("no content indexer at {}", exe.display()));
         return None;
     }
-    match std::process::Command::new(&exe)
+    let child = match std::process::Command::new(&exe)
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()
     {
-        Ok(child) => Some(child),
+        Ok(child) => child,
         Err(e) => {
             trace(&format!("could not start the content indexer: {e}"));
-            None
+            return None;
         }
-    }
+    };
+    // Straight after starting it: the indexer starts its PDF worker only
+    // later, during its first refresh, so that worker joins the job too.
+    let job = is_winfs::job::KillOnClose::new().and_then(|job| job.assign(&child).map(|()| job));
+    let job = job
+        .inspect_err(|e| trace(&format!("the indexer may outlive this program: {e}")))
+        .ok();
+    Some(Indexer { child, _job: job })
 }
 
 impl eframe::App for App {
