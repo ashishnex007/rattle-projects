@@ -1,0 +1,22 @@
+[package]
+name = "is-app"
+description = "InstantSearch: the search window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "instantsearch"
+path = "src/main.rs"
+
+[dependencies]
+eframe.workspace = true
+is-providers.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+is-goz.workspace = true
+
+[lints]
+workspace = true

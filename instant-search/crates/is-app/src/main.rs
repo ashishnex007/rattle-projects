@@ -1,0 +1,263 @@
+//! `instantsearch`: the search window (docs/decisions/0002).
+//!
+//! Type to see apps and Windows settings at once and files from goz as they
+//! arrive. Up/Down move, Enter opens, Ctrl+Enter shows a file in Explorer,
+//! Ctrl+Shift+C copies its path, Esc closes.
+//!
+//! For now the window opens on launch and closes after opening something;
+//! the tray icon and global hotkey come next.
+//!
+//! `IS_TRACE=<file>` appends start-up timings to that file.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod files;
+mod model;
+
+use std::sync::mpsc::{Receiver, channel};
+use std::time::Instant;
+
+use eframe::egui;
+use is_providers::Item;
+
+use files::Files;
+use model::{FILE_ROWS, Model, Row};
+
+const WIDTH: f32 = 680.0;
+const HEIGHT: f32 = 460.0;
+
+fn main() -> eframe::Result {
+    let started = Instant::now();
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("InstantSearch")
+            .with_inner_size([WIDTH, HEIGHT])
+            .with_resizable(false)
+            .with_decorations(false)
+            .with_always_on_top(),
+        centered: true,
+        renderer: eframe::Renderer::Glow,
+        ..Default::default()
+    };
+    eframe::run_native(
+        "InstantSearch",
+        options,
+        Box::new(move |cc| Ok(Box::new(App::new(cc, started)))),
+    )
+}
+
+struct App {
+    model: Model,
+    /// Settings at once, apps once their listing arrives.
+    items: Vec<Item>,
+    apps: Option<Receiver<std::io::Result<Vec<Item>>>>,
+    files: Files,
+    started: Instant,
+    traced_first_frame: bool,
+    error: Option<String>,
+}
+
+impl App {
+    fn new(cc: &eframe::CreationContext<'_>, started: Instant) -> App {
+        use_windows_font(&cc.egui_ctx);
+        let (send, apps) = channel();
+        let ctx = cc.egui_ctx.clone();
+        std::thread::spawn(move || {
+            let _ = send.send(is_providers::apps());
+            ctx.request_repaint();
+        });
+        let ctx = cc.egui_ctx.clone();
+        App {
+            model: Model::default(),
+            items: is_providers::settings(),
+            apps: Some(apps),
+            files: Files::start(move || ctx.request_repaint(), FILE_ROWS),
+            started,
+            traced_first_frame: false,
+            error: None,
+        }
+    }
+
+    /// Takes in whatever the background threads have finished.
+    fn receive(&mut self) {
+        if let Some(rx) = &self.apps
+            && let Ok(result) = rx.try_recv()
+        {
+            match result {
+                Ok(apps) => {
+                    trace(&format!(
+                        "apps listed: {} after {:?}",
+                        apps.len(),
+                        self.started.elapsed()
+                    ));
+                    self.items.extend(apps);
+                    self.model.rerank(&self.items);
+                }
+                Err(e) => self.error = Some(format!("could not list apps: {e}")),
+            }
+            self.apps = None;
+        }
+        for (query, answer) in self.files.answers() {
+            self.model.set_files(&query, answer);
+        }
+    }
+
+    /// Opens the selected row (or shows it in Explorer); closes the window
+    /// if that worked.
+    fn activate(&mut self, ctx: &egui::Context, reveal: bool) {
+        let Some(row) = self.model.selected() else {
+            return;
+        };
+        let outcome = match row {
+            Row::Item(item) => is_providers::open(item),
+            Row::File { path, .. } if reveal => is_providers::reveal_path(path),
+            Row::File { path, .. } => is_providers::open_path(path),
+        };
+        match outcome {
+            Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            Err(e) => self.error = Some(format!("could not open {}: {e}", row.title())),
+        }
+    }
+
+    fn keys(&mut self, ctx: &egui::Context) {
+        use egui::{Key, Modifiers};
+        let pressed = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
+        if pressed(Modifiers::NONE, Key::Escape) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        if pressed(Modifiers::NONE, Key::ArrowDown) {
+            self.model.move_selection(1);
+        }
+        if pressed(Modifiers::NONE, Key::ArrowUp) {
+            self.model.move_selection(-1);
+        }
+        if pressed(Modifiers::CTRL, Key::Enter) {
+            self.activate(ctx, true);
+        } else if pressed(Modifiers::NONE, Key::Enter) {
+            self.activate(ctx, false);
+        }
+        if pressed(Modifiers::CTRL | Modifiers::SHIFT, Key::C)
+            && let Some(row) = self.model.selected()
+        {
+            ctx.copy_text(row.copy_text().to_string());
+        }
+    }
+}
+
+impl eframe::App for App {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = &root.ctx().clone();
+        if !self.traced_first_frame {
+            self.traced_first_frame = true;
+            trace(&format!("first frame after {:?}", self.started.elapsed()));
+        }
+        self.receive();
+        self.keys(ctx);
+
+        egui::CentralPanel::default().show(root, |ui| {
+            let search = egui::TextEdit::singleline(&mut self.model.query)
+                .hint_text("Search apps, settings and files")
+                .font(egui::FontId::proportional(22.0))
+                .desired_width(f32::INFINITY)
+                .margin(egui::vec2(10.0, 8.0));
+            let response = ui.add(search);
+            response.request_focus();
+            if response.changed() {
+                let query = self.model.query.clone();
+                self.model.set_query(&query, &self.items);
+                self.files.request(&query);
+            }
+            ui.add_space(6.0);
+
+            let mut clicked = None;
+            egui::ScrollArea::vertical()
+                .auto_shrink(false)
+                .max_height(HEIGHT - 110.0)
+                .show(ui, |ui| {
+                    for (i, row) in self.model.rows().enumerate() {
+                        if row_ui(ui, i, row, i == self.model.selected_index()).clicked() {
+                            clicked = Some(i);
+                        }
+                    }
+                });
+            if let Some(i) = clicked {
+                self.model.select(i);
+                self.activate(ctx, false);
+            }
+
+            ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
+                ui.weak(
+                    "Enter open · Ctrl+Enter show in folder · Ctrl+Shift+C copy path · Esc close",
+                );
+                let note = self.error.as_deref().or(self.model.files_note.as_deref());
+                if let Some(note) = note {
+                    ui.colored_label(ui.visuals().warn_fg_color, format!("Files: {note}"));
+                }
+            });
+        });
+    }
+}
+
+/// One result line: a kind badge, the name, and a dimmer detail.
+fn row_ui(ui: &mut egui::Ui, index: usize, row: &Row, selected: bool) -> egui::Response {
+    let fill = if selected {
+        ui.visuals().selection.bg_fill
+    } else {
+        egui::Color32::TRANSPARENT
+    };
+    let frame = egui::Frame::new()
+        .fill(fill)
+        .corner_radius(6.0)
+        .inner_margin(egui::vec2(8.0, 5.0));
+    let inner = frame.show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            ui.add_sized(
+                [58.0, 18.0],
+                egui::Label::new(egui::RichText::new(row.badge()).small().weak()),
+            );
+            ui.label(egui::RichText::new(row.title()).size(16.0).strong());
+            if !row.detail().is_empty() {
+                ui.add(egui::Label::new(egui::RichText::new(row.detail()).weak()).truncate());
+            }
+        });
+    });
+    let response = ui.interact(
+        inner.response.rect,
+        ui.make_persistent_id(("result-row", index)),
+        egui::Sense::click(),
+    );
+    if selected {
+        response.scroll_to_me(None);
+    }
+    response
+}
+
+/// Windows' own UI font first, egui's built-in fonts as the fallback.
+fn use_windows_font(ctx: &egui::Context) {
+    let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
+    let Ok(bytes) = std::fs::read(format!(r"{windir}\Fonts\segoeui.ttf")) else {
+        return;
+    };
+    let mut fonts = egui::FontDefinitions::default();
+    fonts
+        .font_data
+        .insert("segoe".into(), egui::FontData::from_owned(bytes).into());
+    if let Some(family) = fonts.families.get_mut(&egui::FontFamily::Proportional) {
+        family.insert(0, "segoe".into());
+    }
+    ctx.set_fonts(fonts);
+}
+
+fn trace(line: &str) {
+    if let Ok(path) = std::env::var("IS_TRACE") {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+        {
+            let _ = writeln!(f, "{line}");
+        }
+    }
+}

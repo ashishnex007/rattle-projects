@@ -15,11 +15,19 @@ allow = [
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "BSL-1.0",
     "ISC",
     "Unicode-3.0",
     "Zlib",
 ]
 confidence-threshold = 0.9
+# Font licences, only for the fonts egui bundles as a fallback
+# (epaint_default_fonts: Ubuntu-Light, Hack, Noto Emoji). They allow bundling
+# fonts with any software; a release must include their licence texts
+# (OFL.txt, UFL.txt in that crate).
+exceptions = [
+    { crate = "epaint_default_fonts", allow = ["OFL-1.1", "Ubuntu-font-1.0"] },
+]
 # The list above is policy, not an inventory: don't warn when no dependency
 # uses one of them yet.
 unused-allowed-license = "allow"
@@ -30,11 +38,11 @@ private = { ignore = true }
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
+# Win32 calls stay in is-winfs because `unsafe` is forbidden in every other
+# crate (workspace lints), and no Win32 call is possible without it. Banning
+# windows-sys here as well would also ban the window libraries (winit,
+# glutin), which need it.
 deny = [
-    # Only is-winfs (and goz's own Win32 layer) talk to Win32 directly
-    # (docs/ASSESSMENT.md §5).
-    { name = "windows-sys", wrappers = ["is-winfs", "goz-winfs"] },
-    { name = "windows", wrappers = ["is-winfs"] },
     # is-core stays portable: only the providers (apps) and the benchmark
     # tools (sparse files) use is-winfs.
     { name = "is-winfs", wrappers = ["is-providers", "is-bench"] },

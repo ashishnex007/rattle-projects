@@ -19,6 +19,9 @@ is-proto = { path = "crates/is-proto" }
 is-winfs = { path = "crates/is-winfs" }
 windows-sys = "0.101"
 windows = "0.101"
+# The search window (docs/decisions/0002): OpenGL backend, no wgpu; x11 so the
+# crate still builds on Linux CI.
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "x11"] }
 # goz, the filename engine (docs/decisions/0001). Not on crates.io; pinned to a
 # release tag, upgraded on purpose. Allowed by name in deny.toml.
 goz-core = { git = "https://github.com/mustafaahci/goz", tag = "v0.7.2" }

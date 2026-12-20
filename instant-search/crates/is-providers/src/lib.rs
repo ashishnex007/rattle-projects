@@ -137,6 +137,50 @@ pub fn open(_item: &Item) -> io::Result<()> {
     ))
 }
 
+/// Opens a file or folder with its default app, as double-clicking it in
+/// Explorer would.
+#[cfg(windows)]
+pub fn open_path(path: &str) -> io::Result<()> {
+    std::process::Command::new("explorer.exe")
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+}
+
+/// Opens the folder holding `path` in Explorer, with `path` selected.
+#[cfg(windows)]
+pub fn reveal_path(path: &str) -> io::Result<()> {
+    use std::os::windows::process::CommandExt;
+    // Explorer parses `/select,"<path>"` itself; std's argument quoting would
+    // wrap the whole switch in quotes, which Explorer does not accept.
+    if path.contains('"') {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "path contains a quote",
+        ));
+    }
+    std::process::Command::new("explorer.exe")
+        .raw_arg(format!("/select,\"{path}\""))
+        .spawn()
+        .map(|_| ())
+}
+
+#[cfg(not(windows))]
+pub fn open_path(_path: &str) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "opening files needs Windows",
+    ))
+}
+
+#[cfg(not(windows))]
+pub fn reveal_path(_path: &str) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "showing files in Explorer needs Windows",
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
