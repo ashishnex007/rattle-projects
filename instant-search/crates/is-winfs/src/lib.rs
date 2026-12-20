@@ -21,6 +21,7 @@ use windows_sys::Win32::System::Ioctl::FSCTL_SET_SPARSE;
 
 pub mod apps;
 pub mod instance;
+pub mod job;
 pub mod process;
 
 /// Marks an open file sparse (`FSCTL_SET_SPARSE`), so extending it later
