@@ -1,0 +1,759 @@
+{
+  "tool": "goz",
+  "dataset": "syn-100k",
+  "volume": "R:",
+  "expected_entries": 110000,
+  "scope": "volume",
+  "runs": 10,
+  "warmup": 2,
+  "started": "2026-12-20T09:46:07",
+  "baseline_volumes": [
+    {
+      "mount": "D:\\",
+      "entries": 11079,
+      "phase": "live"
+    },
+    {
+      "mount": "C:\\",
+      "entries": 2785940,
+      "phase": "live"
+    }
+  ],
+  "baseline_mem": {
+    "private_mb": 267.8,
+    "ws_mb": 261.5
+  },
+  "discovery_s": 15.42,
+  "cold_index_s": 1.61,
+  "client_version": "goz 0.7.2",
+  "peak_mem_during_index": {
+    "private_mb": 282.3,
+    "ws_mb": 271.5
+  },
+  "idle_mem": {
+    "private_mb": 280.0,
+    "ws_mb": 271.3
+  },
+  "idle_mem_minus_baseline": {
+    "private_mb": 12.2,
+    "ws_mb": 9.8
+  },
+  "status_text": "gozd status: 3 volume(s)\n  D:\\             11079 entries  phase=live\n           journal max 119 MiB\n           4 name(s) waiting to join the sort order\n           drift: 0 stale slot(s), 0 unknown delete(s), 989 placeholder(s)\n           mem MB used/alloc: total 1.6/1.6  entries 0.6/0.6  names 0.2/0.2  folded 0.3/0.3  frn[dense] 0.1/0.1  ntables 0.4/0.4  dirs 0.0/0.0\n  C:\\           2785940 entries  phase=live\n           journal max 119 MiB\n           189 name(s) waiting to join the sort order\n           drift: 0 stale slot(s), 3 unknown delete(s), 81918 placeholder(s)\n           mem MB used/alloc: total 248.1/258.6  entries 158.8/159.4  names 6.9/7.0  folded 34.6/35.2  frn[dense] 11.2/11.2  ntables 34.2/40.5  dirs 2.4/5.2\n  R:\\            110034 entries  phase=live\n           journal max 64 MiB\n           drift: 0 stale slot(s), 0 unknown delete(s), 3 placeholder(s)\n           mem MB used/alloc: total 8.6/8.9  entries 6.3/6.3  names 0.1/0.1  folded 0.5/0.5  frn[dense] 0.4/0.4  ntables 1.3/1.5  dirs 0.1/0.1\n  daemon: 293.6 MB private, 284.5 MB working set",
+  "spawn": {
+    "median_ms": 61.6,
+    "p95_ms": 68.6,
+    "min_ms": 56.6,
+    "samples": [
+      64.7,
+      57.1,
+      67.4,
+      68.6,
+      61.0,
+      63.2,
+      62.6,
+      58.1,
+      56.6,
+      61.6
+    ]
+  },
+  "queries": [
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "count",
+      "count": 599,
+      "median_ms": 64.1,
+      "p95_ms": 66.3,
+      "min_ms": 62.6,
+      "samples": [
+        65.8,
+        63.0,
+        64.1,
+        64.4,
+        62.6,
+        64.1,
+        66.1,
+        63.2,
+        66.3,
+        63.8
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "page100",
+      "count": 599,
+      "median_ms": 63.7,
+      "p95_ms": 65.7,
+      "min_ms": 62.1,
+      "samples": [
+        64.0,
+        64.5,
+        65.1,
+        63.2,
+        63.0,
+        62.1,
+        62.7,
+        63.7,
+        65.7,
+        65.4
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "full",
+      "count": 599,
+      "median_ms": 63.6,
+      "p95_ms": 66.3,
+      "min_ms": 60.3,
+      "samples": [
+        65.2,
+        63.2,
+        64.6,
+        64.3,
+        66.3,
+        60.3,
+        66.1,
+        63.2,
+        62.3,
+        63.6
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "count",
+      "count": 2,
+      "median_ms": 64.8,
+      "p95_ms": 71.5,
+      "min_ms": 62.0,
+      "samples": [
+        71.5,
+        66.4,
+        63.4,
+        65.2,
+        67.9,
+        64.8,
+        62.0,
+        65.0,
+        64.1,
+        63.3
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "page100",
+      "count": 2,
+      "median_ms": 63.8,
+      "p95_ms": 69.0,
+      "min_ms": 62.2,
+      "samples": [
+        64.4,
+        66.2,
+        64.9,
+        65.5,
+        63.5,
+        62.2,
+        69.0,
+        63.8,
+        63.6,
+        62.5
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "full",
+      "count": 2,
+      "median_ms": 65.2,
+      "p95_ms": 71.4,
+      "min_ms": 63.1,
+      "samples": [
+        64.8,
+        71.4,
+        63.1,
+        65.2,
+        64.0,
+        65.2,
+        64.3,
+        67.7,
+        66.9,
+        66.0
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "count",
+      "count": 61211,
+      "median_ms": 65.2,
+      "p95_ms": 67.7,
+      "min_ms": 61.8,
+      "samples": [
+        64.3,
+        66.6,
+        66.8,
+        65.4,
+        63.8,
+        67.7,
+        66.5,
+        61.8,
+        65.2,
+        63.8
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "page100",
+      "count": 61211,
+      "median_ms": 63.7,
+      "p95_ms": 67.5,
+      "min_ms": 63.1,
+      "samples": [
+        63.6,
+        63.4,
+        63.4,
+        64.9,
+        63.7,
+        63.1,
+        67.5,
+        66.6,
+        64.4,
+        64.6
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "full",
+      "count": 61211,
+      "median_ms": 101.0,
+      "p95_ms": 107.1,
+      "min_ms": 95.0,
+      "samples": [
+        103.4,
+        101.0,
+        98.5,
+        98.7,
+        103.0,
+        106.0,
+        95.0,
+        106.1,
+        98.8,
+        107.1
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "count",
+      "count": 1062,
+      "median_ms": 65.9,
+      "p95_ms": 67.5,
+      "min_ms": 63.3,
+      "samples": [
+        66.6,
+        65.7,
+        63.3,
+        67.1,
+        66.9,
+        65.0,
+        65.9,
+        66.1,
+        64.8,
+        67.5
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "page100",
+      "count": 1062,
+      "median_ms": 63.5,
+      "p95_ms": 65.6,
+      "min_ms": 62.5,
+      "samples": [
+        63.3,
+        65.6,
+        64.1,
+        64.3,
+        62.8,
+        62.5,
+        64.0,
+        63.1,
+        63.5,
+        65.5
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "full",
+      "count": 1062,
+      "median_ms": 63.8,
+      "p95_ms": 67.0,
+      "min_ms": 63.0,
+      "samples": [
+        63.8,
+        63.2,
+        66.4,
+        63.6,
+        66.0,
+        67.0,
+        67.0,
+        64.4,
+        63.0,
+        63.8
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "count",
+      "count": 6797,
+      "median_ms": 63.8,
+      "p95_ms": 67.0,
+      "min_ms": 62.6,
+      "samples": [
+        65.0,
+        64.0,
+        63.8,
+        63.4,
+        66.3,
+        67.0,
+        66.6,
+        63.7,
+        62.6,
+        63.8
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "page100",
+      "count": 6797,
+      "median_ms": 65.2,
+      "p95_ms": 79.9,
+      "min_ms": 63.5,
+      "samples": [
+        64.8,
+        63.5,
+        64.5,
+        64.5,
+        65.2,
+        65.9,
+        79.9,
+        66.1,
+        68.1,
+        67.6
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "full",
+      "count": 6797,
+      "median_ms": 75.3,
+      "p95_ms": 83.3,
+      "min_ms": 71.8,
+      "samples": [
+        83.3,
+        79.9,
+        79.0,
+        75.6,
+        74.9,
+        74.5,
+        74.1,
+        75.3,
+        71.8,
+        76.7
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "count",
+      "count": 882,
+      "median_ms": 64.2,
+      "p95_ms": 67.0,
+      "min_ms": 62.3,
+      "samples": [
+        67.0,
+        64.2,
+        64.0,
+        64.9,
+        67.0,
+        62.7,
+        64.2,
+        62.3,
+        66.0,
+        65.4
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "page100",
+      "count": 882,
+      "median_ms": 66.4,
+      "p95_ms": 68.7,
+      "min_ms": 64.3,
+      "samples": [
+        67.6,
+        68.7,
+        64.9,
+        66.4,
+        66.9,
+        65.4,
+        64.7,
+        66.9,
+        67.0,
+        64.3
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "full",
+      "count": 882,
+      "median_ms": 66.6,
+      "p95_ms": 74.2,
+      "min_ms": 64.9,
+      "samples": [
+        65.8,
+        68.2,
+        68.6,
+        69.2,
+        74.2,
+        70.0,
+        66.0,
+        64.9,
+        66.6,
+        65.9
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "count",
+      "count": 626,
+      "median_ms": 66.3,
+      "p95_ms": 72.2,
+      "min_ms": 63.4,
+      "samples": [
+        68.2,
+        72.2,
+        66.3,
+        67.2,
+        66.3,
+        65.3,
+        66.6,
+        63.4,
+        65.8,
+        63.4
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "page100",
+      "count": 626,
+      "median_ms": 64.2,
+      "p95_ms": 66.0,
+      "min_ms": 62.3,
+      "samples": [
+        63.6,
+        62.5,
+        65.2,
+        64.7,
+        64.5,
+        66.0,
+        64.3,
+        62.5,
+        64.2,
+        62.3
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "full",
+      "count": 626,
+      "median_ms": 65.5,
+      "p95_ms": 70.3,
+      "min_ms": 64.9,
+      "samples": [
+        70.3,
+        65.5,
+        67.9,
+        69.6,
+        66.0,
+        65.5,
+        65.0,
+        65.3,
+        65.5,
+        64.9
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "count",
+      "count": 14710,
+      "median_ms": 68.0,
+      "p95_ms": 86.2,
+      "min_ms": 65.0,
+      "samples": [
+        86.2,
+        73.2,
+        70.2,
+        66.7,
+        67.9,
+        68.0,
+        65.0,
+        71.6,
+        67.9,
+        68.4
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "page100",
+      "count": 14710,
+      "median_ms": 74.6,
+      "p95_ms": 221.8,
+      "min_ms": 63.1,
+      "samples": [
+        65.4,
+        66.6,
+        63.1,
+        74.6,
+        221.8,
+        115.1,
+        84.2,
+        78.1,
+        75.6,
+        67.4
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "full",
+      "count": 14710,
+      "median_ms": 91.2,
+      "p95_ms": 97.9,
+      "min_ms": 84.8,
+      "samples": [
+        94.4,
+        97.2,
+        97.9,
+        90.9,
+        96.4,
+        85.1,
+        91.2,
+        92.0,
+        84.8,
+        86.2
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "count",
+      "count": 1159,
+      "median_ms": 68.1,
+      "p95_ms": 73.6,
+      "min_ms": 64.8,
+      "samples": [
+        67.6,
+        71.8,
+        64.8,
+        69.1,
+        73.6,
+        72.4,
+        67.8,
+        66.9,
+        68.1,
+        69.8
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "page100",
+      "count": 1159,
+      "median_ms": 67.7,
+      "p95_ms": 68.4,
+      "min_ms": 65.5,
+      "samples": [
+        67.8,
+        65.5,
+        65.5,
+        65.7,
+        68.1,
+        66.5,
+        68.4,
+        67.7,
+        67.9,
+        67.8
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "full",
+      "count": 1159,
+      "median_ms": 66.0,
+      "p95_ms": 71.8,
+      "min_ms": 63.7,
+      "samples": [
+        71.8,
+        69.3,
+        70.0,
+        64.9,
+        66.0,
+        64.2,
+        66.0,
+        67.4,
+        63.7,
+        65.6
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "count",
+      "count": 56,
+      "median_ms": 65.1,
+      "p95_ms": 71.5,
+      "min_ms": 63.5,
+      "samples": [
+        66.4,
+        63.5,
+        65.1,
+        64.7,
+        69.9,
+        71.5,
+        63.8,
+        68.6,
+        64.5,
+        66.7
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "page100",
+      "count": 56,
+      "median_ms": 68.3,
+      "p95_ms": 71.4,
+      "min_ms": 66.8,
+      "samples": [
+        66.8,
+        71.4,
+        68.6,
+        68.1,
+        68.0,
+        68.7,
+        68.5,
+        70.5,
+        67.5,
+        68.3
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "full",
+      "count": 56,
+      "median_ms": 66.2,
+      "p95_ms": 69.5,
+      "min_ms": 63.1,
+      "samples": [
+        67.7,
+        66.2,
+        69.5,
+        66.1,
+        66.3,
+        68.8,
+        65.0,
+        67.3,
+        66.2,
+        63.1
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "count",
+      "count": 110032,
+      "median_ms": 65.7,
+      "p95_ms": 71.0,
+      "min_ms": 63.4,
+      "samples": [
+        71.0,
+        65.7,
+        68.5,
+        66.6,
+        67.1,
+        63.4,
+        66.0,
+        64.1,
+        65.2,
+        65.3
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "page100",
+      "count": 110032,
+      "median_ms": 64.9,
+      "p95_ms": 69.3,
+      "min_ms": 61.6,
+      "samples": [
+        64.9,
+        63.6,
+        66.8,
+        68.1,
+        64.9,
+        63.0,
+        68.4,
+        69.3,
+        61.6,
+        64.2
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "full",
+      "count": 110032,
+      "median_ms": 129.7,
+      "p95_ms": 142.7,
+      "min_ms": 115.1,
+      "samples": [
+        115.1,
+        115.6,
+        127.6,
+        132.9,
+        133.3,
+        127.9,
+        142.7,
+        136.1,
+        129.7,
+        131.6
+      ]
+    }
+  ],
+  "mem_after_queries": {
+    "private_mb": 292.8,
+    "ws_mb": 15.2
+  },
+  "finished": "2026-12-20T09:47:54"
+}

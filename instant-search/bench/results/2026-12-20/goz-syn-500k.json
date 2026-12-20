@@ -1,0 +1,786 @@
+{
+  "tool": "goz",
+  "dataset": "syn-500k",
+  "volume": "S:",
+  "expected_entries": 550000,
+  "runs": 10,
+  "warmup": 2,
+  "started": "2026-12-20T09:29:21",
+  "baseline_volumes": [
+    {
+      "mount": "D:\\",
+      "entries": 11080,
+      "phase": "live"
+    },
+    {
+      "mount": "C:\\",
+      "entries": 2785964,
+      "phase": "live"
+    }
+  ],
+  "baseline_mem": {
+    "private_mb": 268.0,
+    "ws_mb": 261.8
+  },
+  "discovery_s": 0.04,
+  "cold_index_s": 4.27,
+  "client_version": "goz 0.7.2",
+  "peak_mem_during_index": {
+    "private_mb": 311.0,
+    "ws_mb": 302.3
+  },
+  "idle_mem": {
+    "private_mb": 310.6,
+    "ws_mb": 301.6
+  },
+  "idle_mem_minus_baseline": {
+    "private_mb": 42.6,
+    "ws_mb": 39.8
+  },
+  "status_text": "gozd status: 3 volume(s)\n  D:\\             11080 entries  phase=live\n           journal max 119 MiB\n           4 name(s) waiting to join the sort order\n           drift: 0 stale slot(s), 0 unknown delete(s), 989 placeholder(s)\n           mem MB used/alloc: total 1.6/1.6  entries 0.6/0.6  names 0.2/0.2  folded 0.3/0.3  frn[dense] 0.1/0.1  ntables 0.4/0.4  dirs 0.0/0.0\n  C:\\           2785966 entries  phase=live\n           journal max 119 MiB\n           131 name(s) waiting to join the sort order\n           drift: 6 stale slot(s), 3 unknown delete(s), 81916 placeholder(s)\n           mem MB used/alloc: total 248.1/258.6  entries 158.8/159.4  names 6.9/7.0  folded 34.6/35.2  frn[dense] 11.2/11.2  ntables 34.2/40.5  dirs 2.4/5.2\n  S:\\            550037 entries  phase=live\n           journal max 64 MiB\n           drift: 0 stale slot(s), 0 unknown delete(s), 10 placeholder(s)\n           mem MB used/alloc: total 40.1/40.3  entries 31.4/31.4  names 0.4/0.4  folded 1.7/1.7  frn[dense] 2.2/2.2  ntables 4.2/4.3  dirs 0.3/0.3\n  daemon: 325.7 MB private, 316.3 MB working set",
+  "spawn": {
+    "median_ms": 41.0,
+    "p95_ms": 47.0,
+    "min_ms": 38.3,
+    "samples": [
+      41.6,
+      42.1,
+      41.5,
+      41.0,
+      41.5,
+      47.0,
+      39.8,
+      38.7,
+      40.3,
+      38.3
+    ]
+  },
+  "queries": [
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "count",
+      "count": 2937,
+      "median_ms": 72.9,
+      "p95_ms": 91.8,
+      "min_ms": 71.7,
+      "samples": [
+        86.8,
+        91.8,
+        79.8,
+        72.9,
+        71.7,
+        72.9,
+        72.3,
+        75.8,
+        72.8,
+        80.4
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "page100",
+      "count": 2937,
+      "median_ms": 79.1,
+      "p95_ms": 92.1,
+      "min_ms": 72.5,
+      "samples": [
+        92.1,
+        80.9,
+        79.6,
+        74.9,
+        92.1,
+        79.1,
+        74.1,
+        75.0,
+        80.6,
+        72.5
+      ]
+    },
+    {
+      "id": "substring",
+      "query": "report",
+      "mode": "full",
+      "count": 2937,
+      "median_ms": 90.1,
+      "p95_ms": 97.7,
+      "min_ms": 81.3,
+      "samples": [
+        90.2,
+        90.1,
+        84.1,
+        89.1,
+        95.2,
+        97.0,
+        81.3,
+        88.2,
+        97.7,
+        94.3
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "count",
+      "count": 5,
+      "median_ms": 75.8,
+      "p95_ms": 89.5,
+      "min_ms": 72.8,
+      "samples": [
+        89.5,
+        72.8,
+        74.8,
+        75.0,
+        75.2,
+        75.8,
+        83.0,
+        81.1,
+        78.5,
+        80.9
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "page100",
+      "count": 5,
+      "median_ms": 82.9,
+      "p95_ms": 92.9,
+      "min_ms": 72.4,
+      "samples": [
+        72.4,
+        85.3,
+        82.9,
+        80.3,
+        91.4,
+        80.3,
+        83.6,
+        86.8,
+        92.9,
+        75.6
+      ]
+    },
+    {
+      "id": "rare",
+      "query": "user_token",
+      "mode": "full",
+      "count": 5,
+      "median_ms": 75.5,
+      "p95_ms": 87.7,
+      "min_ms": 72.9,
+      "samples": [
+        74.1,
+        79.0,
+        75.5,
+        72.9,
+        74.3,
+        74.2,
+        84.6,
+        87.7,
+        79.2,
+        77.5
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "count",
+      "count": 306670,
+      "median_ms": 158.3,
+      "p95_ms": 199.8,
+      "min_ms": 148.6,
+      "samples": [
+        157.1,
+        149.1,
+        148.6,
+        199.8,
+        158.3,
+        178.4,
+        175.2,
+        158.8,
+        169.3,
+        154.3
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "page100",
+      "count": 306670,
+      "median_ms": 130.6,
+      "p95_ms": 145.2,
+      "min_ms": 123.7,
+      "samples": [
+        138.3,
+        145.2,
+        126.3,
+        126.8,
+        123.7,
+        135.5,
+        130.1,
+        131.9,
+        130.6,
+        141.2
+      ]
+    },
+    {
+      "id": "broad",
+      "query": "e",
+      "mode": "full",
+      "count": 306670,
+      "median_ms": 300.5,
+      "p95_ms": 351.4,
+      "min_ms": 275.5,
+      "samples": [
+        289.8,
+        275.5,
+        300.5,
+        289.4,
+        327.2,
+        351.4,
+        301.4,
+        303.8,
+        295.7,
+        348.6
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "count",
+      "count": 5135,
+      "median_ms": 71.3,
+      "p95_ms": 104.2,
+      "min_ms": 66.2,
+      "samples": [
+        67.8,
+        104.2,
+        71.4,
+        74.3,
+        82.5,
+        76.6,
+        66.2,
+        71.3,
+        69.6,
+        68.4
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "page100",
+      "count": 5135,
+      "median_ms": 83.7,
+      "p95_ms": 86.5,
+      "min_ms": 74.5,
+      "samples": [
+        80.7,
+        81.2,
+        84.4,
+        83.7,
+        83.7,
+        74.5,
+        84.5,
+        86.5,
+        83.6,
+        85.3
+      ]
+    },
+    {
+      "id": "ext",
+      "query": "ext:pdf",
+      "mode": "full",
+      "count": 5135,
+      "median_ms": 82.4,
+      "p95_ms": 97.1,
+      "min_ms": 71.0,
+      "samples": [
+        82.4,
+        91.1,
+        97.1,
+        85.6,
+        74.2,
+        71.0,
+        85.9,
+        79.3,
+        80.9,
+        84.7
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "count",
+      "count": 33374,
+      "median_ms": 96.5,
+      "p95_ms": 125.3,
+      "min_ms": 91.0,
+      "samples": [
+        110.3,
+        91.0,
+        125.3,
+        104.8,
+        116.1,
+        124.2,
+        94.1,
+        93.6,
+        96.5,
+        96.0
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "page100",
+      "count": 33374,
+      "median_ms": 97.8,
+      "p95_ms": 104.7,
+      "min_ms": 91.3,
+      "samples": [
+        100.1,
+        98.7,
+        98.1,
+        99.6,
+        97.8,
+        95.1,
+        91.3,
+        93.3,
+        91.5,
+        104.7
+      ]
+    },
+    {
+      "id": "wildcard",
+      "query": "*.dll",
+      "mode": "full",
+      "count": 33374,
+      "median_ms": 125.0,
+      "p95_ms": 141.3,
+      "min_ms": 120.2,
+      "samples": [
+        128.5,
+        123.7,
+        121.9,
+        120.2,
+        124.3,
+        133.5,
+        125.0,
+        135.2,
+        134.3,
+        141.3
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "count",
+      "count": 4377,
+      "median_ms": 83.9,
+      "p95_ms": 101.2,
+      "min_ms": 72.7,
+      "samples": [
+        83.9,
+        72.7,
+        92.1,
+        97.8,
+        101.2,
+        87.2,
+        86.5,
+        80.3,
+        78.1,
+        81.7
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "page100",
+      "count": 4377,
+      "median_ms": 72.5,
+      "p95_ms": 80.1,
+      "min_ms": 64.2,
+      "samples": [
+        65.3,
+        64.2,
+        80.1,
+        79.2,
+        68.4,
+        72.5,
+        73.0,
+        71.5,
+        77.8,
+        79.8
+      ]
+    },
+    {
+      "id": "size",
+      "query": "size:>1gb",
+      "mode": "full",
+      "count": 4377,
+      "median_ms": 94.4,
+      "p95_ms": 106.1,
+      "min_ms": 67.5,
+      "samples": [
+        106.1,
+        94.4,
+        95.9,
+        69.1,
+        67.9,
+        77.1,
+        67.5,
+        99.1,
+        95.8,
+        99.8
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "count",
+      "count": 3033,
+      "median_ms": 71.0,
+      "p95_ms": 104.0,
+      "min_ms": 64.0,
+      "samples": [
+        64.0,
+        68.0,
+        71.0,
+        68.2,
+        87.3,
+        75.2,
+        66.3,
+        79.0,
+        104.0,
+        73.6
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "page100",
+      "count": 3033,
+      "median_ms": 79.6,
+      "p95_ms": 98.4,
+      "min_ms": 67.5,
+      "samples": [
+        88.5,
+        98.4,
+        80.3,
+        76.2,
+        72.4,
+        84.2,
+        67.5,
+        71.3,
+        79.6,
+        91.6
+      ]
+    },
+    {
+      "id": "large-videos",
+      "query": "ext:mp4;mkv;mov size:>100mb",
+      "mode": "full",
+      "count": 3033,
+      "median_ms": 92.5,
+      "p95_ms": 102.6,
+      "min_ms": 75.6,
+      "samples": [
+        93.4,
+        92.5,
+        92.8,
+        99.1,
+        88.5,
+        91.8,
+        94.8,
+        75.6,
+        84.6,
+        102.6
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "count",
+      "count": 73577,
+      "median_ms": 101.7,
+      "p95_ms": 150.2,
+      "min_ms": 85.0,
+      "samples": [
+        128.2,
+        150.2,
+        129.9,
+        101.7,
+        104.4,
+        106.0,
+        92.8,
+        89.2,
+        88.6,
+        85.0
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "page100",
+      "count": 73577,
+      "median_ms": 73.3,
+      "p95_ms": 85.3,
+      "min_ms": 69.0,
+      "samples": [
+        85.3,
+        72.2,
+        71.1,
+        74.2,
+        78.8,
+        69.0,
+        84.8,
+        70.4,
+        73.3,
+        73.3
+      ]
+    },
+    {
+      "id": "date",
+      "query": "dm:2024",
+      "mode": "full",
+      "count": 73577,
+      "median_ms": 135.6,
+      "p95_ms": 169.0,
+      "min_ms": 120.3,
+      "samples": [
+        125.1,
+        140.4,
+        120.9,
+        120.3,
+        123.0,
+        135.6,
+        165.1,
+        142.5,
+        169.0,
+        144.9
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "count",
+      "count": 5808,
+      "median_ms": 82.5,
+      "p95_ms": 102.8,
+      "min_ms": 69.2,
+      "samples": [
+        82.1,
+        81.6,
+        88.1,
+        87.2,
+        82.5,
+        84.1,
+        81.7,
+        102.8,
+        88.5,
+        69.2
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "page100",
+      "count": 5808,
+      "median_ms": 77.5,
+      "p95_ms": 126.2,
+      "min_ms": 68.8,
+      "samples": [
+        77.5,
+        77.5,
+        79.4,
+        78.3,
+        68.8,
+        72.5,
+        76.5,
+        75.8,
+        126.2,
+        117.3
+      ]
+    },
+    {
+      "id": "boolean",
+      "query": "report|invoice !draft",
+      "mode": "full",
+      "count": 5808,
+      "median_ms": 106.8,
+      "p95_ms": 127.9,
+      "min_ms": 95.2,
+      "samples": [
+        111.4,
+        127.9,
+        123.3,
+        106.3,
+        120.3,
+        99.2,
+        121.8,
+        106.8,
+        95.2,
+        99.8
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "count",
+      "count": 285,
+      "median_ms": 70.7,
+      "p95_ms": 74.7,
+      "min_ms": 66.5,
+      "samples": [
+        74.4,
+        74.7,
+        66.5,
+        72.0,
+        69.0,
+        70.7,
+        72.0,
+        67.8,
+        70.4,
+        74.4
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "page100",
+      "count": 285,
+      "median_ms": 74.1,
+      "p95_ms": 81.9,
+      "min_ms": 66.1,
+      "samples": [
+        73.1,
+        74.2,
+        81.9,
+        80.9,
+        74.5,
+        81.4,
+        74.1,
+        73.1,
+        66.1,
+        71.4
+      ]
+    },
+    {
+      "id": "regex",
+      "query": "regex:^IMG_0\\d\\d\\d\\.jpg$",
+      "mode": "full",
+      "count": 285,
+      "median_ms": 78.4,
+      "p95_ms": 99.3,
+      "min_ms": 70.0,
+      "samples": [
+        70.5,
+        72.1,
+        90.8,
+        95.1,
+        99.3,
+        83.9,
+        79.9,
+        78.4,
+        70.0,
+        76.1
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "count",
+      "count": 550000,
+      "median_ms": 87.7,
+      "p95_ms": 103.7,
+      "min_ms": 85.9,
+      "samples": [
+        86.6,
+        97.4,
+        101.8,
+        89.4,
+        87.4,
+        86.5,
+        85.9,
+        87.7,
+        103.7,
+        87.9
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "page100",
+      "count": 550000,
+      "median_ms": 110.7,
+      "p95_ms": 135.9,
+      "min_ms": 91.1,
+      "samples": [
+        106.5,
+        109.0,
+        135.9,
+        112.6,
+        115.9,
+        129.5,
+        114.9,
+        91.1,
+        104.4,
+        110.7
+      ]
+    },
+    {
+      "id": "all",
+      "query": "",
+      "mode": "full",
+      "count": 550000,
+      "median_ms": 345.5,
+      "p95_ms": 387.0,
+      "min_ms": 324.5,
+      "samples": [
+        332.3,
+        345.5,
+        387.0,
+        357.8,
+        335.2,
+        348.8,
+        324.5,
+        348.2,
+        345.0,
+        361.5
+      ]
+    }
+  ],
+  "mem_after_queries": {
+    "private_mb": 318.5,
+    "ws_mb": 44.9
+  },
+  "update_latency": {
+    "median_ms": 104.3,
+    "p95_ms": 112.6,
+    "min_ms": 48.4,
+    "samples": [
+      80.5,
+      95.1,
+      48.4,
+      99.1,
+      111.9,
+      104.3,
+      112.6,
+      111.3,
+      109.6,
+      109.1
+    ]
+  },
+  "warm_start": {
+    "median_ms": 5226.4,
+    "p95_ms": 5595.7,
+    "min_ms": 4973.5,
+    "samples": [
+      5595.7,
+      4973.5,
+      5226.4
+    ]
+  },
+  "warm_start_note": "goz rebuilds every volume (C:, D: and this one) on start",
+  "finished": "2026-12-20T09:31:16"
+}

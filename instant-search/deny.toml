@@ -33,8 +33,9 @@ allow-wildcard-paths = true
 deny = [
     # Only is-winfs talks to Win32 directly (docs/ASSESSMENT.md §5).
     { name = "windows-sys", wrappers = ["is-winfs"] },
-    # Only the service may use is-winfs; is-core in particular stays portable.
-    { name = "is-winfs", wrappers = ["is-service"] },
+    # Only the service (and the benchmark tools, to make test files sparse)
+    # may use is-winfs; is-core in particular stays portable.
+    { name = "is-winfs", wrappers = ["is-service", "is-bench"] },
 ]
 
 [sources]

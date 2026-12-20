@@ -1,0 +1,18 @@
+[package]
+name = "is-bench"
+description = "isbench: benchmark datasets and drivers for InstantSearch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "isbench"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+is-winfs.workspace = true
+
+[lints]
+workspace = true

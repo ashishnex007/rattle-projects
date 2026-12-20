@@ -9,10 +9,12 @@ rust-version = "1.100"
 publish = false
 repository = "https://github.com/ashishnex007/rattle-projects"
 
-# Add is-core and is-winfs here when a crate first depends on them (Phase 2);
-# cargo warns on unused workspace dependencies.
+# Add is-core here when a crate first depends on it (Phase 2); cargo warns on
+# unused workspace dependencies.
 [workspace.dependencies]
 is-proto = { path = "crates/is-proto" }
+is-winfs = { path = "crates/is-winfs" }
+windows-sys = "0.101"
 
 # Every crate inherits these, except is-winfs, the one crate allowed `unsafe`
 # (see docs/ASSESSMENT.md §5). It repeats the clippy list in its own manifest.

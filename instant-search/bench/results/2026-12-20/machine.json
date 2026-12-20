@@ -1,0 +1,9 @@
+{
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "cores": 6,
+  "threads": 12,
+  "ram_gb": 23.3,
+  "os": "Microsoft Windows 11 Home Single Language build 26300",
+  "disk_d": "EVM25/512GB",
+  "date": "2026-12-20T09:20:59"
+}
