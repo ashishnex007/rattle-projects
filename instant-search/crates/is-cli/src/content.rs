@@ -3,7 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use is_content::{ContentIndex, extract};
+use is_content::{
+    ContentIndex,
+    extract::{self, Extractor},
+};
 
 /// The index folder: `IS_CONTENT_DIR` if set (tests, experiments), else the
 /// per-user default.
@@ -36,23 +39,28 @@ fn refresh_with(idx: &ContentIndex) -> Result<(), String> {
     let started = Instant::now();
     let r = idx.refresh().map_err(|e| format!("indexing: {e}"))?;
     println!(
-        "{} added, {} updated, {} unchanged, {} removed, {} skipped (binary or over {} MB) in {:.1} s; {} files indexed",
+        "{} added, {} updated, {} unchanged, {} removed, {} without text in {:.1} s; {} files known",
         r.added,
         r.updated,
         r.unchanged,
         r.removed,
         r.skipped,
-        extract::MAX_BYTES / (1024 * 1024),
         started.elapsed().as_secs_f64(),
         idx.len(),
     );
-    for (path, why) in r.failed.iter().take(10) {
-        eprintln!("  could not read {}: {why}", path.display());
-    }
-    if r.failed.len() > 10 {
-        eprintln!("  ... and {} more", r.failed.len() - 10);
-    }
+    list("could not read", &r.failed);
+    list("no text from", &r.unreadable);
     Ok(())
+}
+
+/// The first few problems of one kind, then a count of the rest.
+fn list(what: &str, problems: &[(PathBuf, String)]) {
+    for (path, why) in problems.iter().take(10) {
+        eprintln!("  {what} {}: {why}", path.display());
+    }
+    if problems.len() > 10 {
+        eprintln!("  ... and {} more", problems.len() - 10);
+    }
 }
 
 pub fn search(query: &str, limit: usize) -> Result<(), String> {
@@ -62,10 +70,11 @@ pub fn search(query: &str, limit: usize) -> Result<(), String> {
     let took = started.elapsed();
     let terms = snippet_terms(query);
     let words: Vec<&str> = terms.iter().map(String::as_str).collect();
+    let mut extractor = Extractor::default();
     for hit in &hits {
         println!("{}", hit.path);
         // The index keeps no text: cut the snippet from the file itself.
-        if let Ok(Ok(text)) = extract::extract(Path::new(&hit.path))
+        if let Ok(Ok(text)) = extractor.extract(Path::new(&hit.path))
             && let Some(s) = extract::snippet(&text, &words, 100)
         {
             println!("    {s}");

@@ -18,7 +18,7 @@ use tantivy::query::QueryParser;
 use tantivy::schema::{Field, STORED, STRING, Schema, TEXT, Value};
 use tantivy::{Index, IndexReader, IndexWriter, TantivyDocument, Term, doc};
 
-use crate::extract::{self, Skip};
+use crate::extract::{self, Extractor, Skip};
 
 /// Writer memory budget: Tantivy's minimum per thread is 15 MB; one thread
 /// keeps indexing gentle on the machine.
@@ -55,8 +55,11 @@ pub struct Refresh {
     pub updated: usize,
     pub unchanged: usize,
     pub removed: usize,
-    /// Supported files that gave no text (binary or too large).
+    /// Supported files that gave no text (binary, too large, unreadable).
     pub skipped: usize,
+    /// Documents a parser could not read (damaged, encrypted, timed out),
+    /// with why. Counted in `skipped` too.
+    pub unreadable: Vec<(PathBuf, String)>,
     /// Files that could not be read (locked, no permission), with why.
     pub failed: Vec<(PathBuf, String)>,
 }
@@ -139,6 +142,11 @@ impl ContentIndex {
 
     /// Brings the index in line with the roots on disk.
     pub fn refresh(&self) -> io::Result<Refresh> {
+        self.refresh_using(&mut Extractor::default())
+    }
+
+    /// [`Self::refresh`] with a given extractor (its PDF worker setup).
+    pub fn refresh_using(&self, extractor: &mut Extractor) -> io::Result<Refresh> {
         let mut known = self.known()?;
         let mut writer: IndexWriter = self
             .index
@@ -163,28 +171,32 @@ impl ContentIndex {
                     report.unchanged += 1;
                     continue;
                 }
-                let text = match extract::extract(&file) {
-                    Ok(Ok(text)) => text,
-                    Ok(Err(Skip::Binary | Skip::TooLarge(_))) => {
-                        report.skipped += 1;
-                        if previous.is_some() {
-                            writer.delete_term(Term::from_field_text(self.path, &key));
+                let (text, skipped) = match extractor.extract(&file) {
+                    Ok(Ok(text)) => (text, false),
+                    // Recorded with no words, so an unchanged file is not
+                    // read again on every refresh (a PDF that hangs would
+                    // cost the full timeout each time).
+                    Ok(Err(skip)) => {
+                        if let Skip::Unreadable(why) = skip {
+                            report.unreadable.push((file.clone(), why));
                         }
-                        continue;
+                        (String::new(), true)
                     }
                     Err(e) => {
                         report.failed.push((file, e.to_string()));
                         continue;
                     }
                 };
-                writer.delete_term(Term::from_field_text(self.path, &key));
+                if previous.is_some() {
+                    writer.delete_term(Term::from_field_text(self.path, &key));
+                }
                 writer
                     .add_document(doc!(self.path => key, self.body => text, self.mtime => stamp.0, self.size => stamp.1))
                     .map_err(tantivy_err)?;
-                if previous.is_some() {
-                    report.updated += 1
-                } else {
-                    report.added += 1
+                match (skipped, previous.is_some()) {
+                    (true, _) => report.skipped += 1,
+                    (false, true) => report.updated += 1,
+                    (false, false) => report.added += 1,
                 }
             }
         }
@@ -287,7 +299,11 @@ fn walk(dir: &Path, files: &mut Vec<PathBuf>, failed: &mut Vec<(PathBuf, String)
             if !SKIP_DIRS.iter().any(|s| name.eq_ignore_ascii_case(s)) {
                 walk(&path, files, failed);
             }
-        } else if kind.is_file() && extract::supported(&path) {
+        } else if kind.is_file()
+            && extract::supported(&path)
+            // Office's lock files ("~$report.docx") while a document is open.
+            && !entry.file_name().to_string_lossy().starts_with("~$")
+        {
             files.push(path);
         }
     }
@@ -348,6 +364,7 @@ mod tests {
         .unwrap();
         fs::write(data.0.join("notes/plan.txt"), "Plan the audit with finance").unwrap();
         fs::write(data.0.join("photo.jpg"), "not text").unwrap();
+        fs::write(data.0.join("~$lock.txt"), "audit lock file").unwrap();
         fs::write(data.0.join("node_modules/dep.js"), "audit everything").unwrap();
 
         let idx = ContentIndex::open(&store.0).unwrap();

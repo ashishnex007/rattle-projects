@@ -20,6 +20,11 @@ windows-sys = "0.101"
 windows = "0.101"
 # Content search index (is-content).
 tantivy = "0.27"
+# Document text: Office/OpenDocument files are ZIPs of XML; PDFs go through a
+# separate worker process (is-extract) so a bad file cannot crash or hang us.
+zip = { version = "9.10", default-features = false, features = ["deflate"] }
+quick-xml = "0.42"
+pdf-extract = "0.12"
 # Tray icon and global hotkey for the resident window (Windows only).
 tray-icon = "0.28"
 global-hotkey = "0.11"

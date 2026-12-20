@@ -1,17 +1,23 @@
-//! Text out of files. Plain-text formats only for now (notes, Markdown,
-//! code, JSON, XML, HTML, CSV, logs); PDF and Office documents come later.
+//! Text out of files: plain-text formats (notes, Markdown, code, JSON, XML,
+//! HTML, CSV, logs), Office and OpenDocument files (`office`), and PDFs
+//! (`pdf`, in a separate worker process).
 //!
 //! Everything here is defensive: files are capped in size, anything that
-//! looks binary is skipped, and text that is not valid UTF-8 or UTF-16 is
-//! decoded lossily rather than rejected.
+//! looks binary is skipped, text that is not valid UTF-8 or UTF-16 is
+//! decoded lossily rather than rejected, and parser failures become a
+//! [`Skip`] instead of an error.
 
 use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
-/// Larger files are skipped: they are rarely worth searching by content
-/// (logs, dumps, generated data) and cost the most to index.
+use crate::{office, pdf};
+
+/// Larger plain-text files are skipped: they are rarely worth searching by
+/// content (logs, dumps, generated data) and cost the most to index.
 pub const MAX_BYTES: u64 = 8 * 1024 * 1024;
+/// Larger Office documents are skipped (mostly embedded pictures).
+pub const MAX_DOCUMENT_BYTES: u64 = 64 * 1024 * 1024;
 
 /// Extensions read as text, lower case.
 const TEXT: &[&str] = &[
@@ -22,11 +28,30 @@ const TEXT: &[&str] = &[
     "scala", "dart", "vue", "svelte", "tex", "srt", "vtt",
 ];
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Text,
+    Office,
+    Pdf,
+}
+
+fn kind(path: &Path) -> Option<(Kind, String)> {
+    let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+    let kind = if TEXT.contains(&ext.as_str()) {
+        Kind::Text
+    } else if office::EXTENSIONS.contains(&ext.as_str()) {
+        Kind::Office
+    } else if ext == "pdf" {
+        Kind::Pdf
+    } else {
+        return None;
+    };
+    Some((kind, ext))
+}
+
 /// Whether files with this name are indexed at all.
 pub fn supported(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| TEXT.iter().any(|t| t.eq_ignore_ascii_case(e)))
+    kind(path).is_some()
 }
 
 /// Why a supported file produced no text.
@@ -34,10 +59,56 @@ pub fn supported(path: &Path) -> bool {
 pub enum Skip {
     TooLarge(u64),
     Binary,
+    /// The parser could not read it (damaged, encrypted, or it timed out).
+    Unreadable(String),
 }
 
-/// The file's text, or why there is none to index.
-pub fn extract(path: &Path) -> io::Result<Result<String, Skip>> {
+/// Extracts text from a run of files, keeping the PDF worker between them.
+#[derive(Default)]
+pub struct Extractor {
+    pdfs: pdf::Pdfs,
+}
+
+impl Extractor {
+    /// An extractor using the given PDF worker setup.
+    pub fn with_pdfs(pdfs: pdf::Pdfs) -> Extractor {
+        Extractor { pdfs }
+    }
+
+    /// The file's text, or why there is none to index. An `Err` is an I/O
+    /// problem with the file itself (locked, no permission, gone).
+    pub fn extract(&mut self, path: &Path) -> io::Result<Result<String, Skip>> {
+        let Some((kind, ext)) = kind(path) else {
+            return Ok(Err(Skip::Unreadable("not a supported file type".into())));
+        };
+        let len = std::fs::metadata(path)?.len();
+        match kind {
+            Kind::Text => text_file(path),
+            Kind::Office if len > MAX_DOCUMENT_BYTES => Ok(Err(Skip::TooLarge(len))),
+            Kind::Office => Ok(
+                // Our own code over a ZIP and XML reader; caught all the same.
+                match std::panic::catch_unwind(|| office::extract(path, &ext)) {
+                    Ok(Ok(text)) => Ok(text),
+                    Ok(Err(e)) => Err(Skip::Unreadable(e.to_string())),
+                    Err(_) => Err(Skip::Unreadable(
+                        "the document reader failed on this file".into(),
+                    )),
+                },
+            ),
+            Kind::Pdf if len > pdf::MAX_PDF_BYTES => Ok(Err(Skip::TooLarge(len))),
+            Kind::Pdf => match self.pdfs.extract(path) {
+                Ok(Ok(text)) => Ok(Ok(text)),
+                Ok(Err(message)) => Ok(Err(Skip::Unreadable(message))),
+                Err(e) if e.kind() == io::ErrorKind::NotFound && !path.exists() => Err(e),
+                // The worker timed out, crashed or is missing: skip the file.
+                Err(e) => Ok(Err(Skip::Unreadable(e.to_string()))),
+            },
+        }
+    }
+}
+
+/// A plain-text file's text, or why there is none to index.
+fn text_file(path: &Path) -> io::Result<Result<String, Skip>> {
     let file = File::open(path)?;
     let len = file.metadata()?.len();
     if len > MAX_BYTES {
@@ -222,16 +293,16 @@ mod tests {
     #[test]
     fn extract_skips_binary_and_large_files() {
         assert_eq!(
-            extract(&temp("a.txt", b"hello world")).unwrap(),
+            text_file(&temp("a.txt", b"hello world")).unwrap(),
             Ok("hello world".into())
         );
         assert_eq!(
-            extract(&temp("b.txt", b"\x00\x01\x02")).unwrap(),
+            text_file(&temp("b.txt", b"\x00\x01\x02")).unwrap(),
             Err(Skip::Binary)
         );
         let big = vec![b'a'; (MAX_BYTES + 1) as usize];
         assert_eq!(
-            extract(&temp("c.log", &big)).unwrap(),
+            text_file(&temp("c.log", &big)).unwrap(),
             Err(Skip::TooLarge(MAX_BYTES + 1))
         );
     }
