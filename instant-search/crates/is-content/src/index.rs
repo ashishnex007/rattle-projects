@@ -14,8 +14,8 @@ use std::time::UNIX_EPOCH;
 
 use tantivy::collector::TopDocs;
 use tantivy::directory::MmapDirectory;
-use tantivy::query::QueryParser;
-use tantivy::schema::{Field, STORED, STRING, Schema, TEXT, Value};
+use tantivy::query::{QueryParser, TermQuery};
+use tantivy::schema::{Field, IndexRecordOption, STORED, STRING, Schema, TEXT, Value};
 use tantivy::{Index, IndexReader, IndexWriter, TantivyDocument, Term, doc};
 
 use crate::extract::{self, Extractor, Skip};
@@ -64,6 +64,14 @@ pub struct Refresh {
     pub failed: Vec<(PathBuf, String)>,
 }
 
+/// What [`ContentIndex::update_paths`] did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Update {
+    pub refresh: Refresh,
+    /// A folder changed: only a full [`ContentIndex::refresh`] can tell what.
+    pub needs_full: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Hit {
     pub path: String,
@@ -79,18 +87,45 @@ fn schema() -> (Schema, [Field; 4]) {
     (b.build(), [path, body, mtime, size])
 }
 
+/// A Tantivy error, saying which step of indexing it came from.
+fn step(what: &str, e: tantivy::TantivyError) -> io::Error {
+    io::Error::other(format!("{what}: {e}"))
+}
+
 fn tantivy_err(e: tantivy::TantivyError) -> io::Error {
     io::Error::other(e.to_string())
 }
 
 impl ContentIndex {
-    /// Opens the index in `dir`, creating it if needed.
+    /// Opens the index in `dir`, creating it if needed. For writers: adding
+    /// folders, refreshing, the background indexer.
     pub fn open(dir: &Path) -> io::Result<ContentIndex> {
         fs::create_dir_all(dir.join("index"))?;
+        Self::open_with(dir, true)
+    }
+
+    /// Opens an index that must already exist, never creating one. For
+    /// readers, so a reader can never start a new empty index where one is
+    /// being written. `NotFound` when there is no index yet.
+    pub fn open_existing(dir: &Path) -> io::Result<ContentIndex> {
+        if !dir.join("index").join("meta.json").is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                "no content index yet",
+            ));
+        }
+        Self::open_with(dir, false)
+    }
+
+    fn open_with(dir: &Path, create: bool) -> io::Result<ContentIndex> {
         let (schema, [path, body, mtime, size]) = schema();
         let directory =
             MmapDirectory::open(dir.join("index")).map_err(|e| io::Error::other(e.to_string()))?;
-        let index = Index::open_or_create(directory, schema).map_err(tantivy_err)?;
+        let index = if create {
+            Index::open_or_create(directory, schema).map_err(tantivy_err)?
+        } else {
+            Index::open(directory).map_err(tantivy_err)?
+        };
         let reader = index.reader().map_err(tantivy_err)?;
         Ok(ContentIndex {
             dir: dir.to_path_buf(),
@@ -151,53 +186,14 @@ impl ContentIndex {
         let mut writer: IndexWriter = self
             .index
             .writer_with_num_threads(1, WRITER_HEAP)
-            .map_err(tantivy_err)?;
+            .map_err(|e| step("opening the index writer", e))?;
         let mut report = Refresh::default();
         for root in self.roots()? {
             let mut files = Vec::new();
             walk(&root, &mut files, &mut report.failed);
             for file in files {
-                let key = file.to_string_lossy().into_owned();
-                let meta = match fs::metadata(&file) {
-                    Ok(m) => m,
-                    Err(e) => {
-                        report.failed.push((file, e.to_string()));
-                        continue;
-                    }
-                };
-                let stamp = (mtime_of(&meta), meta.len());
-                let previous = known.remove(&key);
-                if previous == Some(stamp) {
-                    report.unchanged += 1;
-                    continue;
-                }
-                let (text, skipped) = match extractor.extract(&file) {
-                    Ok(Ok(text)) => (text, false),
-                    // Recorded with no words, so an unchanged file is not
-                    // read again on every refresh (a PDF that hangs would
-                    // cost the full timeout each time).
-                    Ok(Err(skip)) => {
-                        if let Skip::Unreadable(why) = skip {
-                            report.unreadable.push((file.clone(), why));
-                        }
-                        (String::new(), true)
-                    }
-                    Err(e) => {
-                        report.failed.push((file, e.to_string()));
-                        continue;
-                    }
-                };
-                if previous.is_some() {
-                    writer.delete_term(Term::from_field_text(self.path, &key));
-                }
-                writer
-                    .add_document(doc!(self.path => key, self.body => text, self.mtime => stamp.0, self.size => stamp.1))
-                    .map_err(tantivy_err)?;
-                match (skipped, previous.is_some()) {
-                    (true, _) => report.skipped += 1,
-                    (false, true) => report.updated += 1,
-                    (false, false) => report.added += 1,
-                }
+                let previous = known.remove(file.to_string_lossy().as_ref());
+                self.index_file(&mut writer, extractor, file, previous, &mut report)?;
             }
         }
         // Whatever is left in `known` was not seen on this walk: gone.
@@ -205,9 +201,125 @@ impl ContentIndex {
             writer.delete_term(Term::from_field_text(self.path, gone));
             report.removed += 1;
         }
-        writer.commit().map_err(tantivy_err)?;
+        writer.commit().map_err(|e| step("committing", e))?;
         self.reader.reload().map_err(tantivy_err)?;
         Ok(report)
+    }
+
+    /// Brings just these paths up to date: what a folder watcher reports.
+    /// Files are added, re-read or removed; anything else (a folder created,
+    /// renamed or deleted, a path that might have been one) sets
+    /// [`Update::needs_full`], since only a walk can tell what it held.
+    pub fn update_paths(&self, extractor: &mut Extractor, paths: &[PathBuf]) -> io::Result<Update> {
+        let roots = self.roots()?;
+        let mut writer: IndexWriter = self
+            .index
+            .writer_with_num_threads(1, WRITER_HEAP)
+            .map_err(|e| step("opening the index writer", e))?;
+        let mut update = Update::default();
+        for path in paths {
+            if !watched(&roots, path) {
+                continue;
+            }
+            let previous = self.stamp_of(path)?;
+            match fs::symlink_metadata(path) {
+                Ok(meta) if meta.is_file() => {
+                    if wanted_file(path) {
+                        self.index_file(
+                            &mut writer,
+                            extractor,
+                            path.clone(),
+                            previous,
+                            &mut update.refresh,
+                        )?;
+                    }
+                }
+                Ok(meta) if meta.is_dir() => update.needs_full = true,
+                Ok(_) => {} // a link: not followed, as in a walk
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                    if previous.is_some() {
+                        writer
+                            .delete_term(Term::from_field_text(self.path, &path.to_string_lossy()));
+                        update.refresh.removed += 1;
+                    } else if !extract::supported(path) {
+                        // Not a file we knew: possibly a folder that held some.
+                        update.needs_full = true;
+                    }
+                }
+                Err(e) => update.refresh.failed.push((path.clone(), e.to_string())),
+            }
+        }
+        writer.commit().map_err(|e| step("committing", e))?;
+        self.reader.reload().map_err(tantivy_err)?;
+        Ok(update)
+    }
+
+    /// Reads one file into the index unless its stamp matches `previous`.
+    fn index_file(
+        &self,
+        writer: &mut IndexWriter,
+        extractor: &mut Extractor,
+        file: PathBuf,
+        previous: Option<(u64, u64)>,
+        report: &mut Refresh,
+    ) -> io::Result<()> {
+        let key = file.to_string_lossy().into_owned();
+        let meta = match fs::metadata(&file) {
+            Ok(m) => m,
+            Err(e) => {
+                report.failed.push((file, e.to_string()));
+                return Ok(());
+            }
+        };
+        let stamp = (mtime_of(&meta), meta.len());
+        if previous == Some(stamp) {
+            report.unchanged += 1;
+            return Ok(());
+        }
+        let (text, skipped) = match extractor.extract(&file) {
+            Ok(Ok(text)) => (text, false),
+            // Recorded with no words, so an unchanged file is not read again
+            // on every refresh (a PDF that hangs would cost the full timeout
+            // each time).
+            Ok(Err(skip)) => {
+                if let Skip::Unreadable(why) = skip {
+                    report.unreadable.push((file.clone(), why));
+                }
+                (String::new(), true)
+            }
+            Err(e) => {
+                report.failed.push((file, e.to_string()));
+                return Ok(());
+            }
+        };
+        if previous.is_some() {
+            writer.delete_term(Term::from_field_text(self.path, &key));
+        }
+        writer
+            .add_document(doc!(self.path => key, self.body => text, self.mtime => stamp.0, self.size => stamp.1))
+            .map_err(tantivy_err)?;
+        match (skipped, previous.is_some()) {
+            (true, _) => report.skipped += 1,
+            (false, true) => report.updated += 1,
+            (false, false) => report.added += 1,
+        }
+        Ok(())
+    }
+
+    /// The (mtime, size) stored for one path, if it is in the index.
+    fn stamp_of(&self, path: &Path) -> io::Result<Option<(u64, u64)>> {
+        let searcher = self.reader.searcher();
+        let term = Term::from_field_text(self.path, &path.to_string_lossy());
+        let query = TermQuery::new(term, IndexRecordOption::Basic);
+        let top = searcher
+            .search(&query, &TopDocs::with_limit(1).order_by_score())
+            .map_err(tantivy_err)?;
+        let Some((_, address)) = top.first() else {
+            return Ok(None);
+        };
+        let doc: TantivyDocument = searcher.doc(*address).map_err(tantivy_err)?;
+        let num = |f: Field| doc.get_first(f).and_then(|v| v.as_u64()).unwrap_or(0);
+        Ok(Some((num(self.mtime), num(self.size))))
     }
 
     /// Every indexed path with its (mtime, size) at indexing time.
@@ -276,6 +388,29 @@ fn mtime_of(meta: &fs::Metadata) -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
+/// Whether `path` is under one of `roots` and not inside a skipped folder
+/// (`node_modules` and the like churn constantly during builds).
+fn watched(roots: &[PathBuf], path: &Path) -> bool {
+    let Some(root) = roots.iter().find(|r| path.starts_with(r)) else {
+        return false;
+    };
+    let inside = path.strip_prefix(root).unwrap_or(path);
+    !inside.components().any(|c| {
+        SKIP_DIRS
+            .iter()
+            .any(|s| c.as_os_str().eq_ignore_ascii_case(s))
+    })
+}
+
+/// A file the index reads: a supported type, and not one of Office's lock
+/// files ("~$report.docx") that exist while a document is open.
+fn wanted_file(path: &Path) -> bool {
+    extract::supported(path)
+        && !path
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("~$"))
+}
+
 /// Supported files under `dir`, skipping junk folders and not following
 /// links (junctions and symlinks can loop).
 fn walk(dir: &Path, files: &mut Vec<PathBuf>, failed: &mut Vec<(PathBuf, String)>) {
@@ -299,11 +434,7 @@ fn walk(dir: &Path, files: &mut Vec<PathBuf>, failed: &mut Vec<(PathBuf, String)
             if !SKIP_DIRS.iter().any(|s| name.eq_ignore_ascii_case(s)) {
                 walk(&path, files, failed);
             }
-        } else if kind.is_file()
-            && extract::supported(&path)
-            // Office's lock files ("~$report.docx") while a document is open.
-            && !entry.file_name().to_string_lossy().starts_with("~$")
-        {
+        } else if kind.is_file() && wanted_file(&path) {
             files.push(path);
         }
     }
@@ -401,6 +532,63 @@ mod tests {
         assert!(idx.search("audit", 10).unwrap().is_empty());
         assert_eq!(names(&idx.search("budget", 10).unwrap()), ["plan.txt"]);
         assert_eq!(idx.len(), 1);
+    }
+
+    #[test]
+    fn update_paths_handles_what_a_watcher_reports() {
+        let data = Scratch::new("upd-data");
+        let store = Scratch::new("upd-store");
+        let outside = Scratch::new("upd-outside");
+        fs::write(data.0.join("keep.txt"), "steady words").unwrap();
+        fs::write(data.0.join("edit.txt"), "old words").unwrap();
+        fs::write(data.0.join("gone.txt"), "doomed words").unwrap();
+        let idx = ContentIndex::open(&store.0).unwrap();
+        let root = idx.add_root(&data.0).unwrap();
+        idx.refresh().unwrap();
+        let mut x = Extractor::default();
+        let at = |n: &str| root.join(n);
+
+        // New, edited and deleted files; one untouched; noise to ignore.
+        fs::write(at("new.md"), "fresh words").unwrap();
+        fs::write(at("edit.txt"), "new words entirely").unwrap();
+        touch(&at("edit.txt"), 2_000_000_000);
+        fs::remove_file(at("gone.txt")).unwrap();
+        fs::create_dir_all(at("node_modules")).unwrap();
+        fs::write(at("node_modules/x.js"), "fresh noise").unwrap();
+        fs::write(outside.0.join("far.txt"), "fresh far").unwrap();
+        let changed = [
+            at("new.md"),
+            at("edit.txt"),
+            at("gone.txt"),
+            at("keep.txt"),
+            at("node_modules/x.js"),
+            outside.0.join("far.txt"),
+        ];
+        let u = idx.update_paths(&mut x, &changed).unwrap();
+        let r = &u.refresh;
+        assert_eq!(
+            (r.added, r.updated, r.removed, r.unchanged, u.needs_full),
+            (1, 1, 1, 1, false),
+            "{u:?}"
+        );
+        assert_eq!(names(&idx.search("fresh", 10).unwrap()), ["new.md"]);
+        assert_eq!(names(&idx.search("entirely", 10).unwrap()), ["edit.txt"]);
+        assert!(idx.search("doomed", 10).unwrap().is_empty());
+
+        // A new folder, and a removed path that may have been one: full refresh.
+        fs::create_dir_all(at("sub")).unwrap();
+        assert!(idx.update_paths(&mut x, &[at("sub")]).unwrap().needs_full);
+        assert!(
+            idx.update_paths(&mut x, &[at("old-folder")])
+                .unwrap()
+                .needs_full
+        );
+        // A removed file of a supported type we never had: nothing to do.
+        assert!(
+            !idx.update_paths(&mut x, &[at("never.txt")])
+                .unwrap()
+                .needs_full
+        );
     }
 
     #[test]

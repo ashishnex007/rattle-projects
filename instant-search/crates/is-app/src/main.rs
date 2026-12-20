@@ -86,6 +86,9 @@ struct App {
     files: Files,
     #[cfg(windows)]
     resident: Option<resident::Resident>,
+    /// The background content indexer this copy started, stopped on Quit.
+    #[cfg(windows)]
+    indexer: Option<std::process::Child>,
     visible: bool,
     /// The window has had keyboard focus since it was last shown, so losing
     /// it now means the user clicked elsewhere.
@@ -114,6 +117,8 @@ impl App {
             files: Files::start(move || ctx.request_repaint(), FILE_ROWS),
             #[cfg(windows)]
             resident: None,
+            #[cfg(windows)]
+            indexer: None,
             visible,
             had_focus: false,
             quitting: false,
@@ -143,6 +148,7 @@ impl App {
                 }
                 trace(&format!("resident; hotkey {:?}", r.hotkey));
                 self.resident = Some(r);
+                self.indexer = start_indexer();
             }
             Err(e) => self.error = Some(format!("no tray icon or hotkey: {e}")),
         }
@@ -248,7 +254,50 @@ impl App {
     }
 }
 
+impl App {
+    /// Stops the indexer this copy started (if it is still running).
+    #[cfg(windows)]
+    fn stop_indexer(&mut self) {
+        if let Some(mut child) = self.indexer.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+/// Starts the background content indexer (`iscontent`, beside this program)
+/// with no console window. If one already runs for this session it exits at
+/// once, so starting it is always safe.
+#[cfg(windows)]
+fn start_indexer() -> Option<std::process::Child> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let exe = std::env::current_exe()
+        .ok()?
+        .with_file_name("iscontent.exe");
+    if !exe.is_file() {
+        trace(&format!("no content indexer at {}", exe.display()));
+        return None;
+    }
+    match std::process::Command::new(&exe)
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+    {
+        Ok(child) => Some(child),
+        Err(e) => {
+            trace(&format!("could not start the content indexer: {e}"));
+            None
+        }
+    }
+}
+
 impl eframe::App for App {
+    /// Quitting through the window system (not the tray) also stops the indexer.
+    #[cfg(windows)]
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.stop_indexer();
+    }
+
     /// Runs every frame, and also while hidden whenever a background thread
     /// (hotkey, tray, another launch) wakes the window.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -263,6 +312,7 @@ impl eframe::App for App {
             }
             if Requests::take(&requests.quit) {
                 self.quitting = true;
+                self.stop_indexer();
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             if Requests::take(&requests.toggle) {
